@@ -98,7 +98,8 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 .today-card .th span{font-size:13.5px;font-weight:800;white-space:nowrap}
 .tline{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:14px;border-top:2px solid rgba(46,43,61,.16);cursor:pointer}
 .tline:first-of-type{border-top:none}
-.pill{font-size:11px;font-weight:800;border:2px solid var(--edge);border-radius:20px;padding:2px 8px;white-space:nowrap;background:#fff}
+.pill{font-size:11px;font-weight:800;border:2px solid var(--edge);border-radius:20px;padding:2px 8px;
+  white-space:nowrap;background:#fff;color:var(--ink)}
 .tline .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .tline .tc{font-weight:800;font-size:13px;white-space:nowrap}
 
@@ -107,8 +108,8 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 .qadd input{flex:1;box-shadow:var(--pop);font-weight:700}
 .qadd button{flex:0 0 auto}
 .qhint{font-size:12px;color:var(--soft);font-weight:700;margin:-8px 0 13px}
-.needs{display:inline-block;font-size:11px;font-weight:800;background:#fff;border:2px dashed var(--edge);
-  border-radius:20px;padding:2px 9px;margin-top:8px;cursor:pointer}
+.needs{display:inline-block;font-size:11px;font-weight:800;background:#fff;color:var(--ink);
+  border:2px dashed var(--edge);border-radius:20px;padding:2px 9px;margin-top:8px;cursor:pointer}
 
 /* ============ NAV ============ */
 .navrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
@@ -152,13 +153,27 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 .dayhead b{font-size:18px;font-weight:800}
 .dayhead span{font-size:15px;font-weight:800;white-space:nowrap}
 
+/* ============ DRAG & DROP ============ */
+.chip[data-drag],.grip{touch-action:none}
+.grip{display:inline-flex;align-items:center;justify-content:center;width:40px;height:38px;
+  border:2px solid var(--edge);border-radius:12px;background:#fff;color:var(--ink);
+  font-size:15px;cursor:grab;user-select:none}
+.grip:active{cursor:grabbing}
+.dragging{opacity:.3}
+.drop-hot{outline:4px dashed var(--edge);outline-offset:-5px;background:#FFF6DC!important}
+#ghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);
+  box-shadow:3px 3px 0 var(--edge);border:2.5px solid var(--edge);border-radius:11px;padding:6px 10px;
+  font-size:12.5px;font-weight:800;max-width:190px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.draghint{font-size:12px;color:var(--soft);font-weight:700;margin:-6px 0 13px}
+
 /* ============ ACTIVITY ============ */
 .act{border:2.5px solid var(--edge);border-radius:18px;padding:13px 14px;margin-bottom:11px}
 .act .at{font-weight:800;font-size:16px}
 .act .am{font-size:13px;line-height:1.75;margin-top:5px;font-weight:600}
 .act .am b{font-weight:800}
 .act .rowb{display:flex;gap:8px;margin-top:11px}
-.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;border:2px solid var(--edge);background:#fff}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;
+  border:2px solid var(--edge);background:#fff;color:var(--ink)}
 
 /* ============ BUDGET ============ */
 .bigtotal{font-size:40px;font-weight:800;line-height:1.05}
@@ -306,12 +321,15 @@ en:{
  appName:'Holiday Planner', myHolidays:'MY HOLIDAYS · ★ = ACTIVE', newHoliday:'+ New holiday',
  tabCal:'Calendar', tabBudget:'Spending', tabSettings:'Settings',
  setDates:'Set dates', noDates:'no dates', people:'people', activitiesLower:'activities',
- today:'Today', month:'Month', week:'Week', addActivity:'+ Add activity', printPdf:'🖨️ Print / Save PDF',
+ today:'Today', month:'Month', week:'Week', prev:'Back', next:'Forward', addActivity:'+ Add activity', printPdf:'🖨️ Print / Save PDF',
  nothingToday:'Nothing planned today.', nothingDay:'Nothing planned this day.',
  startsIn:'Starts in {n} day(s) — {d}', finished:'This holiday has finished — look back with the arrows.',
  quickAdd:'Quick add', quickPh:'Type a name, press Enter — details later', add:'Add',
  quickHint:'Tip: add names fast now, fill in price and location whenever you like.',
  needsDetails:'+ add details',
+ dragHintMonth:'Tip: drag an activity onto another day to move it.',
+ dragHintWeek:'Tip: drag ⠿ onto another day above to move the activity.',
+ moved:'Moved to {d}',
  totalSpend:'Total planned spend', overDays:' over {n} days', perPerson:'Per person ({n})', perDay:'Per day',
  activities:'Activities', byType:'By activity type', everyActivity:'Every activity', dayByDay:'Day by day',
  noCosts:'No costs yet.', noActivities:'No activities yet.',
@@ -357,12 +375,15 @@ he:{
  appName:'מתכנן החופשה', myHolidays:'החופשות שלי · ★ = פעילה', newHoliday:'+ חופשה חדשה',
  tabCal:'לוח שנה', tabBudget:'הוצאות', tabSettings:'הגדרות',
  setDates:'הגדרת תאריכים', noDates:'אין תאריכים', people:'אנשים', activitiesLower:'פעילויות',
- today:'היום', month:'חודש', week:'שבוע', addActivity:'+ הוספת פעילות', printPdf:'🖨️ הדפסה / PDF',
+ today:'היום', month:'חודש', week:'שבוע', prev:'אחורה', next:'קדימה', addActivity:'+ הוספת פעילות', printPdf:'🖨️ הדפסה / PDF',
  nothingToday:'אין תוכניות להיום.', nothingDay:'אין תוכניות ליום הזה.',
  startsIn:'מתחילה בעוד {n} ימים — {d}', finished:'החופשה הסתיימה — אפשר לחזור אחורה עם החיצים.',
  quickAdd:'הוספה מהירה', quickPh:'כתבי שם ולחצי Enter — פרטים אחר כך', add:'הוספה',
  quickHint:'טיפ: אפשר להוסיף שמות מהר עכשיו, ולמלא מחיר ומיקום מתי שבא לך.',
  needsDetails:'+ הוספת פרטים',
+ dragHintMonth:'טיפ: אפשר לגרור פעילות ליום אחר כדי להזיז אותה.',
+ dragHintWeek:'טיפ: גררי את ⠿ ליום אחר למעלה כדי להזיז את הפעילות.',
+ moved:'הועבר ל-{d}',
  totalSpend:'סך ההוצאות המתוכננות', overDays:' על פני {n} ימים', perPerson:'לאדם ({n})', perDay:'ליום',
  activities:'פעילויות', byType:'לפי סוג פעילות', everyActivity:'כל הפעילויות', dayByDay:'יום אחר יום',
  noCosts:'אין עדיין עלויות.', noActivities:'אין עדיין פעילויות.',
@@ -605,17 +626,19 @@ function todayCard(c){
 
 /* ---- calendar ---- */
 function viewCalendar(c){
-  const back=isRTL()?'›':'‹', fwd=isRTL()?'‹':'›';
+  /* ← and → are NOT bidi-mirrored, so they render exactly as written in both directions.
+     In RTL the flex row reverses, putting "back" on the right where it belongs. */
+  const back=isRTL()?'→':'←', fwd=isRTL()?'←':'→';
   return `<div class="navrow">
       <div class="seg">
         <button class="${view==='month'?'on':''}" onclick="setView('month')">${t('month')}</button>
         <button class="${view==='week'?'on':''}" onclick="setView('week')">${t('week')}</button></div>
       <div class="mlabel">${view==='month'?t('mon')[anchor.getMonth()]+' '+anchor.getFullYear():ddmmyy(selDay)}</div>
       <div class="navbtns">
-        <button onclick="nav(-1)">${back}</button>
+        <button onclick="nav(-1)" aria-label="${t('prev')}">${back}</button>
         <button class="today" onclick="goToday()">${t('today')}</button>
-        <button onclick="nav(1)">${fwd}</button></div></div>
-    ${view==='month'?monthGrid(c):weekView(c)}
+        <button onclick="nav(1)" aria-label="${t('next')}">${fwd}</button></div></div>
+    ${view==='month'?monthGrid(c)+`<div class="draghint" style="margin-top:10px">${t('dragHintMonth')}</div>`:weekView(c)}
     <div style="display:flex;gap:10px;margin-top:17px;flex-wrap:wrap">
       <button class="btn sm" onclick="openActForm(null,'${view==='month'?(c.start||todayIso()):selDay}')">${t('addActivity')}</button>
       <button class="btn sm ghost" onclick="window.print()">${t('printPdf')}</button></div>`;
@@ -629,10 +652,10 @@ function monthGrid(c){
     const k=iso(d), out=d.getMonth()!==m;
     const inR=c.start&&c.end&&k>=c.start&&k<=c.end;
     const list=actsOn(c,k), cost=dayCost(c,k);
-    h+=`<div class="day ${out?'out':''} ${inR?'inrange':''} ${k===tk?'today':''}" onclick="goDay('${k}')">
+    h+=`<div class="day ${out?'out':''} ${inR?'inrange':''} ${k===tk?'today':''}" data-drop="${k}" onclick="goDay('${k}')">
       <div class="dnum"><span>${d.getDate()}</span>${cost?`<span class="cost">${money(cost,c)}</span>`:''}</div>
       ${list.slice(0,3).map(a=>{const ty=typeOf(c,a.typeId);
-        return `<div class="chip" style="background:${ty.color};color:${ink(ty.color)}">${a.time?esc(a.time)+' ':''}${esc(a.title)}</div>`}).join('')}
+        return `<div class="chip" data-drag="${a.id}" style="background:${ty.color};color:${ink(ty.color)}">${a.time?esc(a.time)+' ':''}${esc(a.title)}</div>`}).join('')}
       ${list.length>3?`<div class="more">+${list.length-3}</div>`:''}</div>`;
   }
   return h+'</div>';
@@ -642,7 +665,7 @@ function weekView(c){
   let h='<div class="strip">';
   for(let i=0;i<7;i++){
     const k=addDays(ws,i), d=parse(k), list=actsOn(c,k);
-    h+=`<div class="sd ${k===selDay?'on':''} ${k===tk?'today':''}" onclick="goDay('${k}')">
+    h+=`<div class="sd ${k===selDay?'on':''} ${k===tk?'today':''}" data-drop="${k}" onclick="goDay('${k}')">
       <div class="sdow">${t('dow')[d.getDay()]}</div><div class="sn">${d.getDate()}</div>
       <div class="sm">${t('mons')[d.getMonth()]}</div>
       <div class="dots">${list.slice(0,4).map(a=>`<i style="background:${typeOf(c,a.typeId).color}"></i>`).join('')}</div></div>`;
@@ -654,7 +677,8 @@ function weekView(c){
       <input id="qaInput" placeholder="${t('quickPh')}" autocomplete="off">
       <button class="btn sm" onclick="quickAdd()">${t('add')}</button></div>
     <div class="qhint">${t('quickHint')}</div>
-    ${list.length?list.map(a=>actCard(c,a)).join(''):`<div class="card"><div class="nothing">${t('nothingDay')}</div></div>`}`;
+    ${list.length?list.map(a=>actCard(c,a)).join('')+`<div class="draghint">${t('dragHintWeek')}</div>`
+      :`<div class="card"><div class="nothing">${t('nothingDay')}</div></div>`}`;
 }
 function actCard(c,a){
   const ty=typeOf(c,a.typeId), tot=actCost(a,c);
@@ -665,7 +689,8 @@ function actCard(c,a){
       ${tot?`<br>💰 <b>${money(tot,c)}</b>${a.perPerson?` (${money(Number(a.price)||0,c)} × ${a.people||c.people})`:' '+t('forEveryone')}`:''}
       ${a.notes?'<br>📝 '+esc(a.notes).replace(/\n/g,'<br>'):''}</div>
     ${isBare(a)?`<div class="needs" onclick="openActForm('${a.id}')">${t('needsDetails')}</div>`:''}
-    <div class="rowb"><button class="btn sm ghost" onclick="openActForm('${a.id}')">${t('edit')}</button>
+    <div class="rowb"><span class="grip" data-drag="${a.id}" title="drag">⠿</span>
+      <button class="btn sm ghost" onclick="openActForm('${a.id}')">${t('edit')}</button>
       <button class="btn sm danger" onclick="delAct('${a.id}')">${t('del')}</button></div></div>`;
 }
 
@@ -821,6 +846,80 @@ function delCal(){
   if(S.activeId===selId)S.activeId=S.calendars[0].id;
   selId=S.calendars[0].id; tab='calendar'; save(); render();
 }
+
+/* =================== DRAG TO ANOTHER DAY =================== */
+/* works with mouse and touch: mouse drags immediately, touch needs a short hold */
+let drag=null, lastDragEnd=0;
+function pt(e){return {x:e.clientX,y:e.clientY}}
+function dragDown(e){
+  if(e.button!==undefined&&e.button>0)return;
+  const h=e.target.closest?e.target.closest('[data-drag]'):null; if(!h)return;
+  const id=h.getAttribute('data-drag');
+  const a=cal().activities.find(x=>x.id===id); if(!a)return;
+  drag={id:id,a:a,el:h,start:pt(e),last:pt(e),active:false,timer:null,touch:e.pointerType!=='mouse'};
+  if(drag.touch)drag.timer=setTimeout(dragStart,230);
+}
+function dragStart(){
+  if(!drag||drag.active)return;
+  drag.active=true;
+  const c=cal(), ty=typeOf(c,drag.a.typeId);
+  const g=document.createElement('div');
+  g.id='ghost'; g.style.background=ty.color; g.style.color=ink(ty.color);
+  g.textContent=drag.a.title||'…';
+  document.body.appendChild(g);
+  ghostTo(drag.last);
+  drag.el.classList.add('dragging');
+  document.body.style.userSelect='none';
+  document.body.style.touchAction='none';
+}
+function ghostTo(p){const g=document.getElementById('ghost');if(g){g.style.left=p.x+'px';g.style.top=(p.y-30)+'px'}}
+function dragMove(e){
+  if(!drag)return;
+  const p=pt(e), dx=p.x-drag.start.x, dy=p.y-drag.start.y, dist=Math.sqrt(dx*dx+dy*dy);
+  drag.last=p;
+  if(!drag.active){
+    if(!drag.touch){ if(dist>6)dragStart(); else return; }
+    else { if(dist>14){clearTimeout(drag.timer);drag=null;} return; }   /* moved first = scrolling */
+  }
+  if(e.cancelable)e.preventDefault();
+  ghostTo(p);
+  const under=document.elementFromPoint(p.x,p.y);
+  const tgt=under&&under.closest?under.closest('[data-drop]'):null;
+  document.querySelectorAll('.drop-hot').forEach(x=>x.classList.remove('drop-hot'));
+  drag.target=null;
+  if(tgt){
+    const k=tgt.getAttribute('data-drop');
+    if(k&&k!==drag.a.date){tgt.classList.add('drop-hot');drag.target=k}
+  }
+}
+function dragUp(){
+  if(!drag)return;
+  clearTimeout(drag.timer);
+  const wasActive=drag.active, target=drag.target, id=drag.id;
+  dragClear();
+  if(!wasActive)return;
+  lastDragEnd=Date.now();
+  if(target){
+    const c=cal(), a=c.activities.find(x=>x.id===id);
+    if(a){a.date=target; selDay=target; anchor=parse(target); save()}
+  }
+  render();
+}
+function dragClear(){
+  const g=document.getElementById('ghost'); if(g)g.remove();
+  document.querySelectorAll('.drop-hot').forEach(x=>x.classList.remove('drop-hot'));
+  document.querySelectorAll('.dragging').forEach(x=>x.classList.remove('dragging'));
+  document.body.style.userSelect=''; document.body.style.touchAction='';
+  drag=null;
+}
+document.addEventListener('pointerdown',dragDown);
+document.addEventListener('pointermove',dragMove,{passive:false});
+document.addEventListener('pointerup',dragUp);
+document.addEventListener('pointercancel',function(){if(drag&&drag.active)lastDragEnd=Date.now();dragClear()});
+/* a drag must not also count as a tap */
+document.addEventListener('click',function(e){
+  if(Date.now()-lastDragEnd<350){e.stopPropagation();e.preventDefault()}
+},true);
 
 /* =================== MODALS =================== */
 const MR=()=>document.getElementById('modalRoot'), SH=()=>document.getElementById('sheet');
