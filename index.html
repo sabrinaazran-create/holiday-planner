@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Holiday">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFE79A">
+<title>Holiday Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap&subset=hebrew,latin" rel="stylesheet">
+<style>
+/* ============ BASE ============ */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --edge:#2E2B3D; --ink:#2E2B3D; --soft:#6E6980; --hair:#E9E4DA;
+  --page:#FFFDF8; --card:#FFFFFF;
+  --b1:#FFE79A; --b2:#A8E6CF; --acc:#A8E6CF;
+  --pop:2px 2px 0 var(--edge);
+}
+[dir=rtl]{--pop:-2px 2px 0 var(--edge)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);background:var(--page);-webkit-text-size-adjust:100%}
+[dir=rtl] body,[dir=rtl] input,[dir=rtl] select,[dir=rtl] textarea,[dir=rtl] button,
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] th,[dir=rtl] td,[dir=rtl] label,[dir=rtl] #printArea{
+  font-family:"Rubik","Segoe UI","Arial Hebrew",Arial,-apple-system,BlinkMacSystemFont,sans-serif}
+[dir=rtl] .btn,[dir=rtl] .tab,[dir=rtl] .dnum,[dir=rtl] .sn,[dir=rtl] .bigtotal,[dir=rtl] .at,
+[dir=rtl] .cal-item .nm b,[dir=rtl] .mlabel,[dir=rtl] .dayhead b{font-weight:700}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink);width:100%;padding:12px;border:2.5px solid var(--edge);
+  border-radius:14px;background:#fff;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='13' height='9'><path d='M1.5 1.5l5 5 5-5' stroke='%232E2B3D' stroke-width='2.5' fill='none' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 14px center;padding-inline-end:38px}
+[dir=rtl] select{background-position:left 14px center}
+input[type=date],input[type=time]{-webkit-appearance:none;min-height:48px}
+input:focus,select:focus,textarea:focus{outline:none;box-shadow:var(--pop)}
+label{display:block;font-size:12px;font-weight:800;color:var(--soft);margin-bottom:6px;letter-spacing:.6px;text-transform:uppercase}
+[dir=rtl] label{letter-spacing:0}
+
+/* ============ BUTTONS ============ */
+.btn{display:block;width:100%;text-align:center;background:var(--acc);color:var(--ink);
+  padding:13px 16px;border:2.5px solid var(--edge);border-radius:16px;font-weight:800;font-size:15px;box-shadow:var(--pop)}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+[dir=rtl] .btn:active{transform:translate(-2px,2px)}
+.btn.ghost{background:#fff}
+.btn.danger{background:#FFC6CE}
+.btn.sm{display:inline-block;width:auto;padding:10px 15px;font-size:13.5px;border-radius:13px;border-width:2px}
+
+/* ============ SHELL ============ */
+#app{display:flex;min-height:100vh}
+#sidebar{width:262px;flex:0 0 262px;background:#fff;border-inline-end:3px solid var(--edge);
+  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+#sidebar h1{font-size:17px;font-weight:800;padding:20px 15px 10px;display:flex;gap:8px;align-items:center}
+.side-sec{font-size:11px;font-weight:800;color:var(--soft);letter-spacing:.9px;padding:12px 15px 6px}
+.cal-item{display:flex;align-items:center;gap:8px;padding:10px;margin:6px 11px;border:2.5px solid var(--edge);
+  border-radius:16px;font-size:14px;background:#fff}
+.cal-item.sel{box-shadow:var(--pop)}
+.cal-item .nm{flex:1;min-width:0;cursor:pointer}
+.cal-item .nm b{display:block;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-item .nm span{font-size:11.5px;color:var(--soft);display:block;font-weight:600}
+.star{width:34px;height:34px;flex:0 0 34px;border-radius:11px;font-size:17px;line-height:1;color:#C6C1D2;border:2px solid transparent}
+.star.on{color:#F5A623;background:#FFF3D6;border-color:var(--edge)}
+#sidebar .side-foot{margin-top:auto;padding:12px}
+
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:var(--b1);padding:16px 22px 15px;border-bottom:3px solid var(--edge)}
+.trow{display:flex;align-items:center;gap:12px}
+#menuBtn{display:none;font-size:23px;width:44px;height:44px;border:2.5px solid var(--edge);border-radius:14px;background:#fff;box-shadow:var(--pop)}
+.topbar h2{font-size:22px;font-weight:800;display:flex;align-items:center;gap:9px;min-width:0}
+.dchip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2.5px solid var(--edge);
+  border-radius:22px;padding:5px 13px;font-size:12.5px;font-weight:800;margin-top:8px;cursor:pointer}
+.tabs{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.tab{padding:9px 16px;border:2.5px solid var(--edge);border-radius:22px;font-size:13.5px;font-weight:800;background:#fff}
+.tab.on{background:var(--acc);box-shadow:var(--pop)}
+.content{padding:18px 22px 90px;flex:1}
+
+/* ============ INSTALL BANNER ============ */
+#installBar{display:none;background:#fff;border:2.5px solid var(--edge);border-radius:18px;
+  padding:12px 14px;margin-bottom:15px;align-items:center;gap:11px;box-shadow:var(--pop)}
+#installBar.on{display:flex}
+#installBar .ib{flex:1;min-width:0;font-size:13px;line-height:1.45}
+#installBar .ib b{display:block;font-size:14px}
+#installBar .ib span{color:var(--soft)}
+
+/* ============ CARDS ============ */
+.card{background:var(--card);border:2.5px solid var(--edge);border-radius:20px;padding:17px;margin-bottom:15px}
+.card h3{font-size:16px;font-weight:800;margin-bottom:13px}
+.sub{font-size:12.5px;color:var(--soft);margin-top:6px;font-weight:600}
+.nothing{color:var(--soft);font-size:13.5px;font-weight:600}
+
+.today-card{background:var(--acc);border:2.5px solid var(--edge);border-radius:20px;padding:14px 16px;
+  margin-bottom:15px;box-shadow:var(--pop)}
+.today-card .th{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:8px}
+.today-card .th b{font-size:15.5px;font-weight:800}
+.today-card .th span{font-size:13.5px;font-weight:800;white-space:nowrap}
+.tline{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:14px;border-top:2px solid rgba(46,43,61,.16);cursor:pointer}
+.tline:first-of-type{border-top:none}
+.pill{font-size:11px;font-weight:800;border:2px solid var(--edge);border-radius:20px;padding:2px 8px;white-space:nowrap;background:#fff}
+.tline .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.tline .tc{font-weight:800;font-size:13px;white-space:nowrap}
+
+/* ============ QUICK ADD ============ */
+.qadd{display:flex;gap:9px;margin-bottom:14px}
+.qadd input{flex:1;box-shadow:var(--pop);font-weight:700}
+.qadd button{flex:0 0 auto}
+.qhint{font-size:12px;color:var(--soft);font-weight:700;margin:-8px 0 13px}
+.needs{display:inline-block;font-size:11px;font-weight:800;background:#fff;border:2px dashed var(--edge);
+  border-radius:20px;padding:2px 9px;margin-top:8px;cursor:pointer}
+
+/* ============ NAV ============ */
+.navrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.mlabel{font-size:19px;font-weight:800}
+.seg{display:flex;border:2.5px solid var(--edge);border-radius:14px;overflow:hidden;background:#fff}
+.seg button{padding:9px 16px;font-size:13.5px;font-weight:800}
+.seg button.on{background:var(--acc);box-shadow:inset 0 0 0 2px var(--edge)}
+.navbtns{display:flex;gap:7px}
+.navbtns button{height:46px;min-width:46px;border:2.5px solid var(--edge);border-radius:14px;background:#fff;
+  font-size:18px;font-weight:800;box-shadow:var(--pop)}
+.navbtns button:active{transform:translate(2px,2px);box-shadow:none}
+[dir=rtl] .navbtns button:active{transform:translate(-2px,2px)}
+.navbtns .today{padding:0 16px;font-size:14px}
+
+/* ============ MONTH ============ */
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.dow{text-align:center;font-size:11.5px;font-weight:800;color:var(--soft);padding:3px 0;letter-spacing:.7px}
+.day{background:#fff;border:2.5px solid var(--edge);border-radius:16px;min-height:120px;padding:7px;
+  cursor:pointer;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.day.out{opacity:.35}
+.day.inrange{background:#FFFDF3}
+.day.today{background:var(--acc);box-shadow:var(--pop)}
+.dnum{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800}
+.dnum .cost{font-size:10.5px;font-weight:800;color:var(--soft)}
+.chip{font-size:11.5px;font-weight:800;border:2px solid var(--edge);border-radius:9px;padding:3px 6px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+.more{font-size:11px;color:var(--soft);font-weight:800;padding-inline-start:3px}
+
+/* ============ WEEK STRIP ============ */
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
+.sd{background:#fff;border:2.5px solid var(--edge);border-radius:16px;padding:9px 2px 8px;text-align:center;cursor:pointer}
+.sd .sdow{font-size:10.5px;font-weight:800;color:var(--soft);letter-spacing:.4px}
+.sd .sn{font-size:20px;font-weight:800;line-height:1.2}
+.sd .sm{font-size:9.5px;color:var(--soft);font-weight:800}
+.sd .dots{display:flex;gap:3px;justify-content:center;margin-top:5px;height:7px}
+.sd .dots i{width:7px;height:7px;border-radius:50%;display:block;border:1.5px solid var(--edge)}
+.sd.today{background:#FFF6DC}
+.sd.on{background:var(--acc);box-shadow:var(--pop)}
+.sd.on .sdow,.sd.on .sm{color:var(--ink)}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:11px;gap:8px}
+.dayhead b{font-size:18px;font-weight:800}
+.dayhead span{font-size:15px;font-weight:800;white-space:nowrap}
+
+/* ============ ACTIVITY ============ */
+.act{border:2.5px solid var(--edge);border-radius:18px;padding:13px 14px;margin-bottom:11px}
+.act .at{font-weight:800;font-size:16px}
+.act .am{font-size:13px;line-height:1.75;margin-top:5px;font-weight:600}
+.act .am b{font-weight:800}
+.act .rowb{display:flex;gap:8px;margin-top:11px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;border:2px solid var(--edge);background:#fff}
+
+/* ============ BUDGET ============ */
+.bigtotal{font-size:40px;font-weight:800;line-height:1.05}
+.statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(134px,1fr));gap:11px}
+.stat{background:#fff;border:2.5px solid var(--edge);border-radius:16px;padding:13px}
+.stat .v{font-size:21px;font-weight:800}
+.stat .k{font-size:11.5px;color:var(--soft);font-weight:800;margin-top:2px}
+.brow{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13.5px}
+.brow .bl{width:112px;flex:0 0 112px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .btrack{flex:1;background:#fff;border:2px solid var(--edge);border-radius:10px;height:18px;overflow:hidden}
+.brow .bfill{height:100%}
+.brow .bv{width:92px;flex:0 0 92px;text-align:end;font-weight:800;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:start;font-size:11px;letter-spacing:.5px;color:var(--soft);padding:7px 8px;border-bottom:2.5px solid var(--edge);font-weight:800}
+td{padding:9px 8px;border-bottom:2px solid var(--hair);vertical-align:top;font-weight:600}
+td.num,th.num{text-align:end;white-space:nowrap}
+
+/* ============ SETTINGS ============ */
+.typerow{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:2px solid var(--hair)}
+.typerow input[type=color]{width:52px;height:46px;padding:3px;flex:0 0 52px;cursor:pointer;border-radius:13px}
+.iconbtn{width:46px;height:46px;border:2.5px solid var(--edge);border-radius:14px;background:#FFC6CE;flex:0 0 46px;font-size:15px;font-weight:800}
+.field{margin-bottom:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* dd/mm/yy date field + native picker button */
+.dfield{display:flex;gap:8px}
+.dfield .dtxt{flex:1;min-width:0;direction:ltr;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+label.dpick{position:relative;flex:0 0 54px;height:48px;margin:0;padding:0;border:2.5px solid var(--edge);
+  border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:20px;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--ink)}
+label.dpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:none;
+  min-height:0;cursor:pointer}
+.check{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:800;text-transform:none;color:var(--ink);letter-spacing:0}
+.check input{width:22px;height:22px;flex:0 0 22px;padding:0;accent-color:var(--acc);-webkit-appearance:auto;appearance:auto;border:none}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
+.preset{border:2.5px solid var(--edge);border-radius:15px;overflow:hidden;background:#fff;text-align:center}
+.preset .pc{height:26px;display:flex}
+.preset .pc i{flex:1;display:block}
+.preset .pl{font-size:11px;font-weight:800;padding:6px 3px;line-height:1.25;display:block}
+.preset.on{box-shadow:var(--pop)}
+.emos{display:flex;flex-wrap:wrap;gap:7px}
+.emo{width:44px;height:44px;border:2.5px solid var(--edge);border-radius:14px;background:#fff;font-size:19px}
+.emo.on{background:var(--acc);box-shadow:var(--pop)}
+.langseg{display:flex;border:2.5px solid var(--edge);border-radius:14px;overflow:hidden;background:#fff}
+.langseg button{flex:1;padding:12px;font-size:15px;font-weight:800}
+.langseg button.on{background:var(--acc)}
+
+/* ============ MODAL ============ */
+#modalRoot{position:fixed;inset:0;z-index:60;display:none}
+#modalRoot.on{display:block}
+.backdrop{position:absolute;inset:0;background:rgba(46,43,61,.45)}
+.sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 22px));
+  max-height:91vh;overflow-y:auto;background:var(--page);border:3px solid var(--edge);border-radius:24px;padding:20px}
+.sheet h3{font-size:19px;font-weight:800}
+.shsub{font-size:13px;color:var(--soft);margin:3px 0 16px;font-weight:600}
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts .btn{flex:1}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:860px){
+  #sidebar{position:fixed;z-index:50;inset-inline-start:0;top:0;transform:translateX(-100%);transition:transform .2s}
+  [dir=rtl] #sidebar{transform:translateX(100%)}
+  #sidebar.open,[dir=rtl] #sidebar.open{transform:none}
+  #menuBtn{display:block}
+  .content{padding:15px 13px 90px}
+  .topbar{padding:14px 13px 13px}
+  .topbar h2{font-size:19px}
+  .two{grid-template-columns:1fr}
+  .brow .bl{width:84px;flex:0 0 84px}
+  .day{min-height:76px;border-radius:12px;border-width:2px;padding:4px;gap:2px}
+  .dnum{font-size:12px}
+  .grid{gap:4px}
+  .chip{font-size:9px;padding:1px 3px;border-width:1.5px;border-radius:6px}
+  .strip{gap:5px}
+  .sd{padding:8px 1px 7px;border-radius:13px;border-width:2px}
+  .sd .sn{font-size:18px}
+  .bigtotal{font-size:34px}
+}
+#scrim{display:none;position:fixed;inset:0;background:rgba(46,43,61,.4);z-index:45}
+#scrim.on{display:block}
+
+/* ============ PRINT ============ */
+#printArea{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff}
+  #app,#modalRoot,#scrim{display:none!important}
+  #printArea{display:block!important}
+  .pr-head{border:2.5px solid #2E2B3D;border-radius:14px;padding:9px 12px;margin-bottom:11px;background:var(--b1)}
+  .pr-head h1{font-size:22px}
+  .pr-head .pm{font-size:11.5px;margin-top:2px;font-weight:600}
+  .pr-month{page-break-after:always}
+  .pr-month:last-of-type{page-break-after:auto}
+  .pr-month h2{font-size:15px;margin:0 0 5px}
+  .pgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+  .pd{border:1.5px solid #2E2B3D;border-radius:7px;min-height:88px;padding:3px;font-size:8.5px;overflow:hidden}
+  .pdow{font-size:8.5px;font-weight:800;text-align:center}
+  .pd .pn{font-weight:800;font-size:10px;margin-bottom:2px}
+  .pd.pout{background:#f6f5f1;color:#aaa}
+  .pchip{border:1px solid #2E2B3D;border-radius:4px;padding:1px 3px;margin-bottom:2px;line-height:1.3;overflow:hidden;font-weight:700}
+  .pr-list{page-break-before:always}
+  .pr-list table{font-size:9.5px}
+  .pr-list th,.pr-list td{padding:3px 5px}
+  .pr-legend{display:flex;flex-wrap:wrap;gap:6px;font-size:9px;margin:6px 0 10px}
+  .pr-legend span{border:1px solid #2E2B3D;border-radius:9px;padding:2px 7px;font-weight:700}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <aside id="sidebar">
+    <h1><span id="sideEmo">🗓️</span> <span id="appName">Holiday Planner</span></h1>
+    <div class="side-sec" id="sideSec">MY HOLIDAYS · ★ = ACTIVE</div>
+    <div id="calList"></div>
+    <div class="side-foot"><button class="btn" id="newBtn" onclick="openCalForm()">+ New holiday</button></div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="trow">
+        <button id="menuBtn" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+        <div style="min-width:0">
+          <h2><span id="topEmo">🗓️</span><span id="calTitle">—</span></h2>
+          <div class="dchip" onclick="openDatesForm()"><span id="calDates"></span> ✎</div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab on" data-tab="calendar" onclick="setTab('calendar')"></button>
+        <button class="tab" data-tab="budget" onclick="setTab('budget')"></button>
+        <button class="tab" data-tab="settings" onclick="setTab('settings')"></button>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<div id="scrim" onclick="toggleSidebar()"></div>
+<div id="modalRoot"><div class="backdrop" onclick="closeModal()"></div><div class="sheet" id="sheet"></div></div>
+<div id="printArea"></div>
+
+<script>
+/* =================== LANGUAGE =================== */
+const L={
+en:{
+ appName:'Holiday Planner', myHolidays:'MY HOLIDAYS · ★ = ACTIVE', newHoliday:'+ New holiday',
+ tabCal:'Calendar', tabBudget:'Spending', tabSettings:'Settings',
+ setDates:'Set dates', noDates:'no dates', people:'people', activitiesLower:'activities',
+ today:'Today', month:'Month', week:'Week', addActivity:'+ Add activity', printPdf:'🖨️ Print / Save PDF',
+ nothingToday:'Nothing planned today.', nothingDay:'Nothing planned this day.',
+ startsIn:'Starts in {n} day(s) — {d}', finished:'This holiday has finished — look back with the arrows.',
+ quickAdd:'Quick add', quickPh:'Type a name, press Enter — details later', add:'Add',
+ quickHint:'Tip: add names fast now, fill in price and location whenever you like.',
+ needsDetails:'+ add details',
+ totalSpend:'Total planned spend', overDays:' over {n} days', perPerson:'Per person ({n})', perDay:'Per day',
+ activities:'Activities', byType:'By activity type', everyActivity:'Every activity', dayByDay:'Day by day',
+ noCosts:'No costs yet.', noActivities:'No activities yet.',
+ cDate:'Date', cActivity:'Activity', cType:'Type', cPrice:'Price', cTotal:'Total', cTime:'Time',
+ cLocation:'Location', cNotes:'Notes', cCost:'Cost', fullPlan:'Full plan', TOTAL:'TOTAL',
+ thisHoliday:'This holiday', name:'Name', startDate:'Start date', endDate:'End date',
+ currency:'Currency', howMany:'How many people', saveChanges:'Save changes',
+ designFor:'🎨 Design for this holiday', ownLook:'Every holiday keeps its own look.',
+ readyLooks:'Ready-made looks', bannerColour:'Banner colour', highlightColour:'Highlight colour', icon:'Icon',
+ typesColours:'Activity types & colours', addType:'+ Add type',
+ typeHint:'New types get a colour automatically — tap the swatch to change it.',
+ manage:'Manage holidays', makeActive:'★ Make this the active holiday',
+ isActive:'★ This is your active holiday — it opens by default. Change it with the star in the menu.',
+ duplicate:'⧉ Duplicate this holiday', deleteHoliday:'🗑 Delete this holiday',
+ sharePrint:'Share & print', printSave:'🖨️ Print / Save as PDF',
+ printHint:'Choose Save as PDF in the print box, then send it on WhatsApp.',
+ language:'🌐 Language', langHint:'Changes all buttons and labels. Your activities are not translated.',
+ newActivity:'New activity', editActivity:'Edit activity', whatDoing:'What are you doing?',
+ phTitle:'e.g. Water park', phWhere:'Where is it?', peopleIf:'People (if per person)',
+ pricePP:'Price is <b>per person</b>', phNotes:'Booking ref, what to bring…',
+ save:'Save', cancel:'Cancel', edit:'Edit', del:'Delete',
+ confirmDelAct:'Delete this activity?', needName:'Give the activity a name.',
+ holidayDates:'Holiday dates', changeAnytime:'change any time',
+ newHolidayT:'New holiday', changeLater:'You can change everything later',
+ holidayName:'Holiday name', look:'Look', peopleL:'People', makeMine:'Make this my <b>active</b> holiday', create:'Create',
+ confirmDelCal:'Delete "{n}" and everything in it?', needOne:'You need at least one holiday — rename it instead.',
+ typeUsed:'{n} activity(ies) use this type. Delete anyway? They move to the first type.',
+ addHome:'Add to your home screen', addHomeSub:'Opens fullscreen with its own icon.',
+ how:'How', gotIt:'Got it', about15:'About 15 seconds',
+ iphone:'iPhone / iPad — Safari', android:'Android — Chrome',
+ iSteps:'1. Tap <b>Share</b> (square with an arrow)<br>2. Scroll down → <b>Add to Home Screen</b><br>3. Tap <b>Add</b>',
+ aSteps:'1. Tap the <b>⋮</b> menu, top right<br>2. <b>Add to Home screen</b> or <b>Install app</b><br>3. Tap <b>Install</b>',
+ forEveryone:'(total)', copySuffix:' (copy)', untitled:'Untitled holiday', newType:'New type', other:'Other',
+ dow:['SUN','MON','TUE','WED','THU','FRI','SAT'],
+ dowFull:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+ mon:['January','February','March','April','May','June','July','August','September','October','November','December'],
+ mons:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+ presets:['Summer','Sukkot','Passover','Chanuka','Purim','Rosh Hashana','Shavuot','Winter','Beach','Candy'],
+ types:['Day out','Food','Travel','Shopping','Attraction','Family','Rest day','Other'],
+ currencies:['Dollar $','Rand R','Shekel ₪','Pound £','Euro €']
+},
+he:{
+ appName:'מתכנן החופשה', myHolidays:'החופשות שלי · ★ = פעילה', newHoliday:'+ חופשה חדשה',
+ tabCal:'לוח שנה', tabBudget:'הוצאות', tabSettings:'הגדרות',
+ setDates:'הגדרת תאריכים', noDates:'אין תאריכים', people:'אנשים', activitiesLower:'פעילויות',
+ today:'היום', month:'חודש', week:'שבוע', addActivity:'+ הוספת פעילות', printPdf:'🖨️ הדפסה / PDF',
+ nothingToday:'אין תוכניות להיום.', nothingDay:'אין תוכניות ליום הזה.',
+ startsIn:'מתחילה בעוד {n} ימים — {d}', finished:'החופשה הסתיימה — אפשר לחזור אחורה עם החיצים.',
+ quickAdd:'הוספה מהירה', quickPh:'כתבי שם ולחצי Enter — פרטים אחר כך', add:'הוספה',
+ quickHint:'טיפ: אפשר להוסיף שמות מהר עכשיו, ולמלא מחיר ומיקום מתי שבא לך.',
+ needsDetails:'+ הוספת פרטים',
+ totalSpend:'סך ההוצאות המתוכננות', overDays:' על פני {n} ימים', perPerson:'לאדם ({n})', perDay:'ליום',
+ activities:'פעילויות', byType:'לפי סוג פעילות', everyActivity:'כל הפעילויות', dayByDay:'יום אחר יום',
+ noCosts:'אין עדיין עלויות.', noActivities:'אין עדיין פעילויות.',
+ cDate:'תאריך', cActivity:'פעילות', cType:'סוג', cPrice:'מחיר', cTotal:'סה״כ', cTime:'שעה',
+ cLocation:'מיקום', cNotes:'הערות', cCost:'עלות', fullPlan:'התוכנית המלאה', TOTAL:'סה״כ',
+ thisHoliday:'החופשה הזו', name:'שם', startDate:'תאריך התחלה', endDate:'תאריך סיום',
+ currency:'מטבע', howMany:'כמה אנשים', saveChanges:'שמירת שינויים',
+ designFor:'🎨 עיצוב לחופשה הזו', ownLook:'לכל חופשה יש עיצוב משלה.',
+ readyLooks:'עיצובים מוכנים', bannerColour:'צבע הכותרת', highlightColour:'צבע ההדגשה', icon:'אייקון',
+ typesColours:'סוגי פעילות וצבעים', addType:'+ הוספת סוג',
+ typeHint:'סוגים חדשים מקבלים צבע אוטומטית — לחצי על הריבוע כדי לשנות.',
+ manage:'ניהול חופשות', makeActive:'★ להפוך את החופשה הזו לפעילה',
+ isActive:'★ זו החופשה הפעילה שלך — היא נפתחת כברירת מחדל. אפשר לשנות עם הכוכב בתפריט.',
+ duplicate:'⧉ שכפול החופשה', deleteHoliday:'🗑 מחיקת החופשה',
+ sharePrint:'שיתוף והדפסה', printSave:'🖨️ הדפסה / שמירה כ-PDF',
+ printHint:'בחרי "שמירה כ-PDF" בחלון ההדפסה, ואז שלחי בוואטסאפ.',
+ language:'🌐 שפה', langHint:'משנה את כל הכפתורים והתוויות. הפעילויות שכתבת לא מתורגמות.',
+ newActivity:'פעילות חדשה', editActivity:'עריכת פעילות', whatDoing:'מה עושים?',
+ phTitle:'למשל: פארק מים', phWhere:'איפה זה?', peopleIf:'אנשים (אם המחיר לאדם)',
+ pricePP:'המחיר הוא <b>לאדם</b>', phNotes:'מספר הזמנה, מה להביא…',
+ save:'שמירה', cancel:'ביטול', edit:'עריכה', del:'מחיקה',
+ confirmDelAct:'למחוק את הפעילות?', needName:'צריך לתת שם לפעילות.',
+ holidayDates:'תאריכי החופשה', changeAnytime:'אפשר לשנות בכל רגע',
+ newHolidayT:'חופשה חדשה', changeLater:'אפשר לשנות הכל אחר כך',
+ holidayName:'שם החופשה', look:'עיצוב', peopleL:'אנשים', makeMine:'להפוך לחופשה ה<b>פעילה</b> שלי', create:'יצירה',
+ confirmDelCal:'למחוק את "{n}" ואת כל מה שבפנים?', needOne:'צריך לפחות חופשה אחת — עדיף לשנות לה את השם.',
+ typeUsed:'{n} פעילויות משתמשות בסוג הזה. למחוק בכל זאת? הן יעברו לסוג הראשון.',
+ addHome:'הוספה למסך הבית', addHomeSub:'נפתח במסך מלא עם אייקון משלו.',
+ how:'איך', gotIt:'הבנתי', about15:'בערך 15 שניות',
+ iphone:'אייפון / אייפד — ספארי', android:'אנדרואיד — כרום',
+ iSteps:'1. לחצי על <b>שיתוף</b> (ריבוע עם חץ)<br>2. גללי למטה → <b>הוספה למסך הבית</b><br>3. לחצי <b>הוסף</b>',
+ aSteps:'1. לחצי על תפריט <b>⋮</b> למעלה<br>2. <b>הוספה למסך הבית</b> או <b>התקנת אפליקציה</b><br>3. לחצי <b>התקן</b>',
+ forEveryone:'(סה״כ)', copySuffix:' (עותק)', untitled:'חופשה ללא שם', newType:'סוג חדש', other:'אחר',
+ dow:['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'],
+ dowFull:['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'],
+ mon:['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],
+ mons:['ינו','פבר','מרץ','אפר','מאי','יונ','יול','אוג','ספט','אוק','נוב','דצמ'],
+ presets:['קיץ','סוכות','פסח','חנוכה','פורים','ראש השנה','שבועות','חורף','ים','ממתקים'],
+ types:['טיול','אוכל','נסיעה','קניות','אטרקציה','משפחה','מנוחה','אחר'],
+ currencies:['דולר $','ראנד R','שקל ₪','ליש״ט £','אירו €']
+}};
+function t(k,vars){
+  let s=(L[S.lang]&&L[S.lang][k]!==undefined)?L[S.lang][k]:L.en[k];
+  if(s===undefined)return k;
+  if(vars&&typeof s==='string')Object.keys(vars).forEach(v=>{s=s.split('{'+v+'}').join(vars[v])});
+  return s;
+}
+const isRTL=()=>S.lang==='he';
+
+/* =================== CONFIG =================== */
+const KEY='holidayPlanner.v4';
+const CUR_CODES=['$','R','₪','£','€'];
+/* preset: id, banner, second, highlight, icon */
+const PRESETS=[
+  ['summer','#FFE79A','#A8E6CF','#A8E6CF','☀️'],['sukkot','#C7E8B0','#FFC9A0','#C7E8B0','🌿'],
+  ['passover','#A0D2EB','#C3AED6','#A0D2EB','🍷'],['chanuka','#AFC9F2','#DCE3FA','#AFC9F2','🕎'],
+  ['purim','#FFB7C5','#C3AED6','#FFB7C5','🎭'],['rosh','#FFC9A0','#FFE79A','#FFC9A0','🍎'],
+  ['shavuot','#B5EAD7','#FFF3C4','#B5EAD7','🌾'],['winter','#CDE7F7','#E3DAF5','#CDE7F7','❄️'],
+  ['beach','#A9E4E0','#FFE0B5','#A9E4E0','🏖️'],['candy','#FFB7C5','#A0D2EB','#FFB7C5','🍭']];
+const EMOJIS=['☀️','🌿','🍷','🕎','🎭','🍎','🌾','❄️','🏖️','🍭','✈️','🎉','🏔️','🎄','🎃','🎂','🚗','⛺','🌸','🗓️'];
+const TYPE_COLORS=['#A0D2EB','#FFB7C5','#A8E6CF','#C3AED6','#FFE79A','#FFC9A0','#DCDCE8','#B5EAD7'];
+const PALETTE=['#A0D2EB','#FFB7C5','#A8E6CF','#C3AED6','#FFE79A','#FFC9A0','#B5EAD7','#FFD6E8',
+  '#CDE7F7','#E3DAF5','#FFF3C4','#F7C8D8','#D5F0C0','#FFDAB9','#BFE7E3','#DCDCE8'];
+
+let S={calendars:[],activeId:null,lang:'en'};
+let selId=null, tab='calendar', view='month';
+let anchor=new Date(), selDay=todayIso();
+
+/* =================== HELPERS =================== */
+function uid(){return Math.random().toString(36).slice(2,10)}
+function pad(n){return String(n).padStart(2,'0')}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function todayIso(){return iso(new Date())}
+function parse(s){const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
+function ddmmyy(s){if(!s)return'';const d=parse(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2)}
+function addDays(s,n){const d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
+function weekStart(s){const d=parse(s);d.setDate(d.getDate()-d.getDay());return iso(d)}  /* Sunday */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function ink(hex){
+  const h=(hex||'#ccc').replace('#','');
+  const v=h.length===3?h.split('').map(c=>c+c).join(''):h;
+  const r=parseInt(v.slice(0,2),16),g=parseInt(v.slice(2,4),16),b=parseInt(v.slice(4,6),16);
+  return (0.299*r+0.587*g+0.114*b)>140?'#2E2B3D':'#FFFFFF';
+}
+/* ---- dd/mm/yy date field ---- */
+function dateField(id,val){
+  return `<div class="dfield">
+    <input type="text" id="${id}" class="dtxt" value="${val?ddmmyy(val):''}" placeholder="dd/mm/yy"
+      inputmode="numeric" maxlength="10" autocomplete="off" oninput="dtMask(this)">
+    <label class="dpick">📅<input type="date" value="${val||''}" onchange="dtFromPicker('${id}',this.value)"></label>
+  </div>`;
+}
+function dtMask(el){
+  let v=el.value.replace(/[^0-9]/g,'').slice(0,8);
+  if(v.length>4)v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);
+  else if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);
+  el.value=v;
+}
+function dtFromPicker(id,isoVal){
+  const el=document.getElementById(id);
+  if(el&&isoVal)el.value=ddmmyy(isoVal);
+}
+/* returns ISO yyyy-mm-dd, or '' if blank/invalid */
+function readDate(id){
+  const el=document.getElementById(id); if(!el)return'';
+  const m=el.value.trim().match(/^(\d{1,2})[\/\.\-](\d{1,2})[\/\.\-](\d{2}|\d{4})$/);
+  if(!m)return'';
+  let dd=+m[1], mm=+m[2], yy=+m[3];
+  if(yy<100)yy+=2000;
+  if(mm<1||mm>12||dd<1||dd>31)return'';
+  const d=new Date(yy,mm-1,dd);
+  if(d.getDate()!==dd||d.getMonth()!==mm-1)return'';   /* e.g. 31/02 */
+  return iso(d);
+}
+function defaultTypes(){return t('types').map((n,i)=>({id:uid(),name:n,color:TYPE_COLORS[i]}))}
+function currencyOptions(sel){return CUR_CODES.map((c,i)=>`<option value="${c}" ${sel===c?'selected':''}>${t('currencies')[i]}</option>`).join('')}
+
+/* =================== STORAGE =================== */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function migrate(c){
+  if(!c.design){const p=PRESETS.find(p=>p[0]===c.theme)||PRESETS[0];
+    c.design={preset:p[0],b1:p[1],b2:p[2],acc:p[3],emoji:p[4]}}
+  if(!c.types||!c.types.length)c.types=defaultTypes();
+  if(!c.activities)c.activities=[];
+  return c;
+}
+function load(){
+  try{const r=localStorage.getItem(KEY)||localStorage.getItem('holidayPlanner.v3')||localStorage.getItem('holidayPlanner.v2');
+    if(r)S=JSON.parse(r)}catch(e){}
+  if(!S.lang)S.lang='en';
+  if(!S.calendars||!S.calendars.length){const c=seed();S.calendars=[c];S.activeId=c.id}
+  S.calendars.forEach(migrate);
+  selId=S.calendars.some(c=>c.id===S.activeId)?S.activeId:S.calendars[0].id;
+  save();
+}
+function seed(){
+  const a=new Date(), e=new Date(); e.setDate(e.getDate()+13);
+  const p=PRESETS[0];
+  return {id:uid(),name:'Summer Holiday',currency:'£',people:4,start:iso(a),end:iso(e),
+    design:{preset:p[0],b1:p[1],b2:p[2],acc:p[3],emoji:p[4]},types:defaultTypes(),activities:[]};
+}
+const cal=()=>S.calendars.find(c=>c.id===selId);
+
+/* =================== MONEY =================== */
+function actCost(a,c){const p=Number(a.price)||0;return a.perPerson?p*(Number(a.people)||Number(c.people)||1):p}
+function money(n,c){const cur=(c&&c.currency)||'£';n=Math.round(n*100)/100;
+  return cur+n.toLocaleString('en-US',{minimumFractionDigits:(n%1?2:0),maximumFractionDigits:2})}
+function typeOf(c,id){return c.types.find(x=>x.id===id)||{name:t('other'),color:'#DCDCE8'}}
+function actsOn(c,k){return c.activities.filter(a=>a.date===k).sort((a,b)=>(a.time||'zz').localeCompare(b.time||'zz'))}
+function dayCost(c,k){return actsOn(c,k).reduce((s,a)=>s+actCost(a,c),0)}
+function isBare(a){return !a.price&&!a.location&&!a.notes&&!a.time}
+
+/* =================== RENDER =================== */
+function applyLang(){
+  const h=document.documentElement;
+  h.lang=S.lang; h.dir=isRTL()?'rtl':'ltr';
+  document.title=t('appName');
+  document.getElementById('appName').textContent=t('appName');
+  document.getElementById('sideSec').textContent=t('myHolidays');
+  document.getElementById('newBtn').textContent=t('newHoliday');
+  const tb=document.querySelectorAll('.tab');
+  tb[0].textContent=t('tabCal'); tb[1].textContent=t('tabBudget'); tb[2].textContent=t('tabSettings');
+}
+function applyDesign(c){
+  const d=c.design, r=document.documentElement.style;
+  r.setProperty('--b1',d.b1); r.setProperty('--b2',d.b2); r.setProperty('--acc',d.acc);
+  document.getElementById('topEmo').textContent=d.emoji;
+  document.getElementById('sideEmo').textContent=d.emoji;
+  const m=document.querySelector('meta[name=theme-color]'); if(m)m.setAttribute('content',d.b1);
+}
+function render(){
+  const c=cal(); if(!c)return;
+  applyLang(); applyDesign(c);
+  document.getElementById('calTitle').textContent=c.name;
+  document.getElementById('calDates').textContent=
+    (c.start&&c.end?ddmmyy(c.start)+' – '+ddmmyy(c.end):t('setDates'))+' · '+c.people+' '+t('people')+' · '+c.currency;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  renderSidebar();
+  document.getElementById('content').innerHTML=
+    installBar()+(tab==='calendar'?todayCard(c)+viewCalendar(c):tab==='budget'?viewBudget(c):viewSettings(c));
+  buildPrint(c);
+  const qi=document.getElementById('qaInput');
+  if(qi){qi.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();quickAdd()}})}
+}
+function renderSidebar(){
+  document.getElementById('calList').innerHTML=S.calendars.map(c=>{
+    const d=c.design||{b1:'#eee',emoji:'🗓️'};
+    return `<div class="cal-item ${c.id===selId?'sel':''}" style="background:${c.id===selId?d.b1:'#fff'}">
+      <button class="star ${c.id===S.activeId?'on':''}" onclick="event.stopPropagation();markActive('${c.id}')">${c.id===S.activeId?'★':'☆'}</button>
+      <span class="nm" onclick="pick('${c.id}')"><b>${d.emoji} ${esc(c.name)}</b>
+        <span>${c.start?ddmmyy(c.start):t('noDates')} · ${c.activities.length} ${t('activitiesLower')}</span></span>
+    </div>`}).join('');
+}
+
+/* ---- install banner ---- */
+function isInstalledApp(){
+  try{
+    if(window.navigator.standalone===true)return true;
+    if(window.matchMedia('(display-mode: standalone)').matches)return true;
+    if(window.matchMedia('(display-mode: fullscreen)').matches)return true;
+    if(window.matchMedia('(display-mode: minimal-ui)').matches)return true;
+    if(document.referrer.startsWith('android-app://'))return true;
+  }catch(e){}
+  return false;
+}
+function isPhone(){return window.matchMedia('(max-width:860px)').matches
+  ||(('ontouchstart' in window)&&window.matchMedia('(pointer:coarse)').matches)}
+function installBar(){
+  if(localStorage.getItem('hp.installDismissed')==='1')return'';
+  if(isInstalledApp()||!isPhone())return'';
+  return `<div id="installBar" class="on"><div style="font-size:24px">📲</div>
+    <div class="ib"><b>${t('addHome')}</b><span>${t('addHomeSub')}</span></div>
+    <button class="btn sm" onclick="howInstall()">${t('how')}</button>
+    <button class="btn sm ghost" onclick="dismissInstall()">✕</button></div>`;
+}
+function dismissInstall(){localStorage.setItem('hp.installDismissed','1');render()}
+function howInstall(){
+  showModal(`<h3>${t('addHome')}</h3><div class="shsub">${t('about15')}</div>
+    <div class="card"><h3>${t('iphone')}</h3><div style="font-size:14px;line-height:1.95;font-weight:600">${t('iSteps')}</div></div>
+    <div class="card" style="margin-bottom:0"><h3>${t('android')}</h3><div style="font-size:14px;line-height:1.95;font-weight:600">${t('aSteps')}</div></div>
+    <div class="acts"><button class="btn" onclick="closeModal()">${t('gotIt')}</button></div>`);
+}
+
+/* ---- today card ---- */
+function todayCard(c){
+  const k=todayIso(), list=actsOn(c,k), cost=dayCost(c,k);
+  let note='';
+  if(c.start&&k<c.start){const n=Math.round((parse(c.start)-parse(k))/864e5);
+    note=`<div class="nothing">${t('startsIn',{n:n,d:ddmmyy(c.start)})}</div>`}
+  else if(c.end&&k>c.end){note=`<div class="nothing">${t('finished')}</div>`}
+  return `<div class="today-card">
+    <div class="th"><b>${t('today')} · ${t('dowFull')[parse(k).getDay()]} ${ddmmyy(k)}</b>${cost?`<span>${money(cost,c)}</span>`:''}</div>
+    ${list.length?list.map(a=>{const ty=typeOf(c,a.typeId);
+      return `<div class="tline" onclick="goDay('${k}')">
+        <span class="pill" style="background:${ty.color};color:${ink(ty.color)}">${esc(ty.name)}</span>
+        <span class="tt">${a.time?esc(a.time)+' ':''}${esc(a.title)}${a.location?' · '+esc(a.location):''}</span>
+        ${actCost(a,c)?`<span class="tc">${money(actCost(a,c),c)}</span>`:''}</div>`}).join('')
+      :(note||`<div class="nothing">${t('nothingToday')}</div>`)}</div>`;
+}
+
+/* ---- calendar ---- */
+function viewCalendar(c){
+  const back=isRTL()?'›':'‹', fwd=isRTL()?'‹':'›';
+  return `<div class="navrow">
+      <div class="seg">
+        <button class="${view==='month'?'on':''}" onclick="setView('month')">${t('month')}</button>
+        <button class="${view==='week'?'on':''}" onclick="setView('week')">${t('week')}</button></div>
+      <div class="mlabel">${view==='month'?t('mon')[anchor.getMonth()]+' '+anchor.getFullYear():ddmmyy(selDay)}</div>
+      <div class="navbtns">
+        <button onclick="nav(-1)">${back}</button>
+        <button class="today" onclick="goToday()">${t('today')}</button>
+        <button onclick="nav(1)">${fwd}</button></div></div>
+    ${view==='month'?monthGrid(c):weekView(c)}
+    <div style="display:flex;gap:10px;margin-top:17px;flex-wrap:wrap">
+      <button class="btn sm" onclick="openActForm(null,'${view==='month'?(c.start||todayIso()):selDay}')">${t('addActivity')}</button>
+      <button class="btn sm ghost" onclick="window.print()">${t('printPdf')}</button></div>`;
+}
+function monthGrid(c){
+  const y=anchor.getFullYear(),m=anchor.getMonth();
+  const gs=parse(weekStart(iso(new Date(y,m,1)))), tk=todayIso();
+  let h='<div class="grid">'+t('dow').map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<42;i++){
+    const d=new Date(gs); d.setDate(gs.getDate()+i);
+    const k=iso(d), out=d.getMonth()!==m;
+    const inR=c.start&&c.end&&k>=c.start&&k<=c.end;
+    const list=actsOn(c,k), cost=dayCost(c,k);
+    h+=`<div class="day ${out?'out':''} ${inR?'inrange':''} ${k===tk?'today':''}" onclick="goDay('${k}')">
+      <div class="dnum"><span>${d.getDate()}</span>${cost?`<span class="cost">${money(cost,c)}</span>`:''}</div>
+      ${list.slice(0,3).map(a=>{const ty=typeOf(c,a.typeId);
+        return `<div class="chip" style="background:${ty.color};color:${ink(ty.color)}">${a.time?esc(a.time)+' ':''}${esc(a.title)}</div>`}).join('')}
+      ${list.length>3?`<div class="more">+${list.length-3}</div>`:''}</div>`;
+  }
+  return h+'</div>';
+}
+function weekView(c){
+  const ws=weekStart(selDay), tk=todayIso();
+  let h='<div class="strip">';
+  for(let i=0;i<7;i++){
+    const k=addDays(ws,i), d=parse(k), list=actsOn(c,k);
+    h+=`<div class="sd ${k===selDay?'on':''} ${k===tk?'today':''}" onclick="goDay('${k}')">
+      <div class="sdow">${t('dow')[d.getDay()]}</div><div class="sn">${d.getDate()}</div>
+      <div class="sm">${t('mons')[d.getMonth()]}</div>
+      <div class="dots">${list.slice(0,4).map(a=>`<i style="background:${typeOf(c,a.typeId).color}"></i>`).join('')}</div></div>`;
+  }
+  h+='</div>';
+  const list=actsOn(c,selDay), cost=dayCost(c,selDay);
+  return h+`<div class="dayhead"><b>${t('dowFull')[parse(selDay).getDay()]} ${ddmmyy(selDay)}</b>${cost?`<span>${money(cost,c)}</span>`:''}</div>
+    <div class="qadd">
+      <input id="qaInput" placeholder="${t('quickPh')}" autocomplete="off">
+      <button class="btn sm" onclick="quickAdd()">${t('add')}</button></div>
+    <div class="qhint">${t('quickHint')}</div>
+    ${list.length?list.map(a=>actCard(c,a)).join(''):`<div class="card"><div class="nothing">${t('nothingDay')}</div></div>`}`;
+}
+function actCard(c,a){
+  const ty=typeOf(c,a.typeId), tot=actCost(a,c);
+  return `<div class="act" style="background:${ty.color};color:${ink(ty.color)}">
+    <div class="at">${a.time?esc(a.time)+' · ':''}${esc(a.title)}</div>
+    <div class="am"><span class="tag">${esc(ty.name)}</span>
+      ${a.location?'<br>📍 '+esc(a.location):''}
+      ${tot?`<br>💰 <b>${money(tot,c)}</b>${a.perPerson?` (${money(Number(a.price)||0,c)} × ${a.people||c.people})`:' '+t('forEveryone')}`:''}
+      ${a.notes?'<br>📝 '+esc(a.notes).replace(/\n/g,'<br>'):''}</div>
+    ${isBare(a)?`<div class="needs" onclick="openActForm('${a.id}')">${t('needsDetails')}</div>`:''}
+    <div class="rowb"><button class="btn sm ghost" onclick="openActForm('${a.id}')">${t('edit')}</button>
+      <button class="btn sm danger" onclick="delAct('${a.id}')">${t('del')}</button></div></div>`;
+}
+
+/* ---- quick add ---- */
+function quickAdd(){
+  const el=document.getElementById('qaInput'); if(!el)return;
+  const title=el.value.trim(); if(!title)return;
+  const c=cal();
+  c.activities.push({id:uid(),title,date:selDay,time:'',typeId:c.types[0].id,
+    location:'',price:0,perPerson:false,people:c.people,notes:''});
+  save(); render();
+  const n=document.getElementById('qaInput'); if(n){n.value='';n.focus()}
+}
+
+/* ---- budget ---- */
+function viewBudget(c){
+  const total=c.activities.reduce((s,a)=>s+actCost(a,c),0);
+  const byType={};
+  c.activities.forEach(a=>{const ty=typeOf(c,a.typeId);(byType[ty.name]=byType[ty.name]||{v:0,c:ty.color}).v+=actCost(a,c)});
+  const rows=Object.entries(byType).sort((a,b)=>b[1].v-a[1].v);
+  const max=Math.max(1,...rows.map(r=>r[1].v));
+  const days=(c.start&&c.end)?Math.round((parse(c.end)-parse(c.start))/864e5)+1:0;
+  const byDay={}; c.activities.forEach(a=>{byDay[a.date]=(byDay[a.date]||0)+actCost(a,c)});
+  const dayRows=Object.entries(byDay).sort((a,b)=>a[0].localeCompare(b[0]));
+  const dmax=Math.max(1,...dayRows.map(r=>r[1]));
+  return `<div class="card" style="background:var(--acc)">
+      <div class="bigtotal">${money(total,c)}</div>
+      <div class="sub" style="color:var(--ink)">${t('totalSpend')}${days?t('overDays',{n:days}):''}</div>
+      <div class="statrow" style="margin-top:15px">
+        <div class="stat"><div class="v">${money(c.people?total/c.people:0,c)}</div><div class="k">${t('perPerson',{n:c.people})}</div></div>
+        <div class="stat"><div class="v">${money(days?total/days:0,c)}</div><div class="k">${t('perDay')}</div></div>
+        <div class="stat"><div class="v">${c.activities.length}</div><div class="k">${t('activities')}</div></div>
+      </div></div>
+    <div class="card"><h3>${t('byType')}</h3>
+      ${rows.length?rows.map(([n,o])=>`<div class="brow"><div class="bl">${esc(n)}</div>
+        <div class="btrack"><div class="bfill" style="width:${Math.max(4,o.v/max*100)}%;background:${o.c}"></div></div>
+        <div class="bv">${money(o.v,c)}</div></div>`).join(''):`<div class="nothing">${t('noCosts')}</div>`}</div>
+    <div class="card"><h3>${t('everyActivity')}</h3>
+      ${c.activities.length?`<table><thead><tr><th>${t('cDate')}</th><th>${t('cActivity')}</th><th>${t('cType')}</th><th class="num">${t('cPrice')}</th><th class="num">${t('cTotal')}</th></tr></thead><tbody>
+      ${[...c.activities].sort((a,b)=>a.date.localeCompare(b.date)).map(a=>{const ty=typeOf(c,a.typeId);
+        return `<tr><td>${ddmmyy(a.date)}</td>
+        <td><b>${esc(a.title)}</b>${a.location?'<br><span style="color:var(--soft);font-size:12px">📍 '+esc(a.location)+'</span>':''}</td>
+        <td><span class="tag" style="background:${ty.color};color:${ink(ty.color)}">${esc(ty.name)}</span></td>
+        <td class="num">${money(Number(a.price)||0,c)}${a.perPerson?' ×'+(a.people||c.people):''}</td>
+        <td class="num"><b>${money(actCost(a,c),c)}</b></td></tr>`}).join('')}
+      <tr><td colspan="4" style="text-align:end"><b>${t('TOTAL')}</b></td><td class="num"><b>${money(total,c)}</b></td></tr>
+      </tbody></table>`:`<div class="nothing">${t('noActivities')}</div>`}</div>
+    <div class="card"><h3>${t('dayByDay')}</h3>
+      ${dayRows.length?dayRows.map(([d,v])=>`<div class="brow"><div class="bl">${ddmmyy(d)}</div>
+        <div class="btrack"><div class="bfill" style="width:${Math.max(4,v/dmax*100)}%;background:var(--acc)"></div></div>
+        <div class="bv">${money(v,c)}</div></div>`).join(''):`<div class="nothing">${t('noCosts')}</div>`}</div>`;
+}
+
+/* ---- settings ---- */
+function viewSettings(c){
+  const d=c.design;
+  return `<div class="card"><h3>${t('language')}</h3>
+      <div class="langseg">
+        <button class="${S.lang==='en'?'on':''}" onclick="setLang('en')">English</button>
+        <button class="${S.lang==='he'?'on':''}" onclick="setLang('he')">עברית</button></div>
+      <div class="sub">${t('langHint')}</div></div>
+
+    <div class="card"><h3>${t('thisHoliday')}</h3>
+      <div class="field"><label>${t('name')}</label><input id="sName" value="${esc(c.name)}"></div>
+      <div class="two">
+        <div class="field"><label>${t('startDate')} (dd/mm/yy)</label>${dateField('sStart',c.start)}</div>
+        <div class="field"><label>${t('endDate')} (dd/mm/yy)</label>${dateField('sEnd',c.end)}</div></div>
+      <div class="two">
+        <div class="field"><label>${t('currency')}</label><select id="sCur">${currencyOptions(c.currency)}</select></div>
+        <div class="field"><label>${t('howMany')}</label><input type="number" min="1" id="sPeople" value="${c.people}"></div></div>
+      <button class="btn" onclick="saveSettings()">${t('saveChanges')}</button></div>
+
+    <div class="card" style="background:var(--b1)"><h3>${t('designFor')}</h3>
+      <div class="sub" style="color:var(--ink);margin:-6px 0 12px">${t('ownLook')}</div>
+      <label>${t('readyLooks')}</label>
+      <div class="presets">${PRESETS.map((p,i)=>`<button class="preset ${d.preset===p[0]?'on':''}" onclick="applyPreset('${p[0]}')">
+        <span class="pc"><i style="background:${p[1]}"></i><i style="background:${p[2]}"></i><i style="background:${p[3]}"></i></span>
+        <span class="pl">${p[4]}<br>${t('presets')[i]}</span></button>`).join('')}</div>
+      <div class="two" style="margin-top:15px">
+        <div class="field"><label>${t('bannerColour')}</label><input type="color" value="${d.b1}" style="height:52px" onchange="setDesign('b1',this.value)"></div>
+        <div class="field"><label>${t('highlightColour')}</label><input type="color" value="${d.acc}" style="height:52px" onchange="setDesign('acc',this.value)"></div></div>
+      <label>${t('icon')}</label>
+      <div class="emos">${EMOJIS.map(e=>`<button class="emo ${d.emoji===e?'on':''}" onclick="setDesign('emoji','${e}')">${e}</button>`).join('')}</div></div>
+
+    <div class="card"><h3>${t('typesColours')}</h3>
+      ${c.types.map(ty=>`<div class="typerow">
+        <input type="color" value="${ty.color}" onchange="setType('${ty.id}','color',this.value)">
+        <input type="text" value="${esc(ty.name)}" onchange="setType('${ty.id}','name',this.value)">
+        <button class="iconbtn" onclick="delType('${ty.id}')">✕</button></div>`).join('')}
+      <button class="btn sm" style="margin-top:14px" onclick="addType()">${t('addType')}</button>
+      <div class="sub">${t('typeHint')}</div></div>
+
+    <div class="card"><h3>${t('manage')}</h3>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${c.id===S.activeId?`<div class="sub" style="margin:0">${t('isActive')}</div>`
+          :`<button class="btn" onclick="markActive('${c.id}')">${t('makeActive')}</button>`}
+        <button class="btn ghost" onclick="dupCal()">${t('duplicate')}</button>
+        <button class="btn ghost" onclick="openCalForm()">${t('newHoliday')}</button>
+        <button class="btn danger" onclick="delCal()">${t('deleteHoliday')}</button></div></div>
+
+    <div class="card"><h3>${t('sharePrint')}</h3>
+      <button class="btn" onclick="window.print()">${t('printSave')}</button>
+      <div class="sub">${t('printHint')}</div></div>`;
+}
+
+/* =================== ACTIONS =================== */
+function setLang(l){S.lang=l;save();render()}
+function pick(id){selId=id;const c=cal();if(c&&c.start)anchor=parse(c.start);tab='calendar';closeSidebar();render()}
+function markActive(id){S.activeId=id;selId=id;save();render()}
+function setTab(x){tab=x;render()}
+function setView(v){view=v;localStorage.setItem('hp.view',v);render()}
+function nav(n){if(view==='month'){anchor=new Date(anchor.getFullYear(),anchor.getMonth()+n,1)}else{selDay=addDays(selDay,n)}render()}
+function goToday(){selDay=todayIso();anchor=new Date();render()}
+function goDay(k){selDay=k;view='week';anchor=parse(k);render();try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){}}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('scrim').classList.toggle('on')}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('scrim').classList.remove('on')}
+
+function applyPreset(id){
+  const p=PRESETS.find(x=>x[0]===id); if(!p)return;
+  cal().design={preset:p[0],b1:p[1],b2:p[2],acc:p[3],emoji:p[4]}; save(); render();
+}
+function setDesign(k,v){const c=cal();c.design[k]=v;c.design.preset='custom';save();render()}
+function saveSettings(){
+  const c=cal();
+  c.name=document.getElementById('sName').value.trim()||t('untitled');
+  c.currency=document.getElementById('sCur').value;
+  c.start=readDate('sStart')||c.start;
+  c.end=readDate('sEnd')||c.end;
+  c.people=Math.max(1,Number(document.getElementById('sPeople').value)||1);
+  save();render();
+}
+function setType(id,k,v){const ty=cal().types.find(x=>x.id===id);if(!ty)return;ty[k]=(k==='name')?(v.trim()||t('newType')):v;save();render()}
+function addType(){const c=cal();c.types.push({id:uid(),name:t('newType'),color:PALETTE[c.types.length%PALETTE.length]});save();render()}
+function delType(id){
+  const c=cal(), used=c.activities.filter(a=>a.typeId===id).length;
+  if(used&&!confirm(t('typeUsed',{n:used})))return;
+  c.types=c.types.filter(x=>x.id!==id);
+  if(!c.types.length)c.types.push({id:uid(),name:t('other'),color:'#DCDCE8'});
+  c.activities.forEach(a=>{if(a.typeId===id)a.typeId=c.types[0].id});
+  save();render();
+}
+function dupCal(){
+  const c=cal(), copy=JSON.parse(JSON.stringify(c));
+  copy.id=uid(); copy.name=c.name+t('copySuffix');
+  const map={}; copy.types.forEach(ty=>{const n=uid();map[ty.id]=n;ty.id=n});
+  copy.activities.forEach(a=>{a.id=uid();a.typeId=map[a.typeId]||copy.types[0].id});
+  S.calendars.push(copy); selId=copy.id; save(); render();
+}
+function delCal(){
+  if(S.calendars.length===1){alert(t('needOne'));return}
+  if(!confirm(t('confirmDelCal',{n:cal().name})))return;
+  S.calendars=S.calendars.filter(c=>c.id!==selId);
+  if(S.activeId===selId)S.activeId=S.calendars[0].id;
+  selId=S.calendars[0].id; tab='calendar'; save(); render();
+}
+
+/* =================== MODALS =================== */
+const MR=()=>document.getElementById('modalRoot'), SH=()=>document.getElementById('sheet');
+function showModal(h){SH().innerHTML=h;MR().classList.add('on')}
+function closeModal(){MR().classList.remove('on');SH().innerHTML=''}
+
+function openDatesForm(){
+  const c=cal();
+  showModal(`<h3>${t('holidayDates')}</h3><div class="shsub">${esc(c.name)} — ${t('changeAnytime')}</div>
+    <div class="two">
+      <div class="field"><label>${t('startDate')} (dd/mm/yy)</label>${dateField('dStart',c.start)}</div>
+      <div class="field"><label>${t('endDate')} (dd/mm/yy)</label>${dateField('dEnd',c.end)}</div></div>
+    <div class="two">
+      <div class="field"><label>${t('peopleL')}</label><input type="number" min="1" id="dPeople" value="${c.people}"></div>
+      <div class="field"><label>${t('currency')}</label><select id="dCur">${currencyOptions(c.currency)}</select></div></div>
+    <div class="acts"><button class="btn" onclick="saveDates()">${t('save')}</button>
+      <button class="btn ghost" onclick="closeModal()">${t('cancel')}</button></div>`);
+}
+function saveDates(){
+  const c=cal();
+  c.start=readDate('dStart')||c.start;
+  c.end=readDate('dEnd')||c.end;
+  c.people=Math.max(1,Number(document.getElementById('dPeople').value)||1);
+  c.currency=document.getElementById('dCur').value;
+  save();closeModal();render();
+}
+function openActForm(id,date){
+  const c=cal(), a=id?c.activities.find(x=>x.id===id):null;
+  const d=a?a.date:(date||selDay||todayIso());
+  showModal(`<h3>${a?t('editActivity'):t('newActivity')}</h3><div class="shsub">${ddmmyy(d)}</div>
+    <div class="field"><label>${t('whatDoing')}</label><input id="fTitle" value="${a?esc(a.title):''}" placeholder="${t('phTitle')}"></div>
+    <div class="two">
+      <div class="field"><label>${t('cDate')} (dd/mm/yy)</label>${dateField('fDate',d)}</div>
+      <div class="field"><label>${t('cTime')}</label><input type="time" id="fTime" value="${a&&a.time?a.time:''}"></div></div>
+    <div class="field"><label>${t('cType')}</label><select id="fType">${c.types.map(ty=>`<option value="${ty.id}" ${a&&a.typeId===ty.id?'selected':''}>${esc(ty.name)}</option>`).join('')}</select></div>
+    <div class="field"><label>${t('cLocation')}</label><input id="fLoc" value="${a?esc(a.location||''):''}" placeholder="${t('phWhere')}"></div>
+    <div class="two">
+      <div class="field"><label>${t('cPrice')} (${c.currency})</label><input type="number" step="0.01" min="0" inputmode="decimal" id="fPrice" value="${a&&a.price?a.price:''}" placeholder="0"></div>
+      <div class="field"><label>${t('peopleIf')}</label><input type="number" min="1" id="fPeople" value="${a&&a.people?a.people:c.people}"></div></div>
+    <div class="field"><label class="check"><input type="checkbox" id="fPP" ${a&&a.perPerson?'checked':''}> ${t('pricePP')}</label></div>
+    <div class="field"><label>${t('cNotes')}</label><textarea id="fNotes" rows="3" placeholder="${t('phNotes')}">${a?esc(a.notes||''):''}</textarea></div>
+    <div class="acts"><button class="btn" onclick="saveAct('${a?a.id:''}')">${t('save')}</button>
+      <button class="btn ghost" onclick="closeModal()">${t('cancel')}</button></div>`);
+  setTimeout(()=>{const x=document.getElementById('fTitle');if(x)x.focus()},60);
+}
+function saveAct(id){
+  const c=cal(), title=document.getElementById('fTitle').value.trim();
+  if(!title){alert(t('needName'));return}
+  const prev=id?c.activities.find(x=>x.id===id):null;
+  const o={id:id||uid(),title,
+    date:readDate('fDate')||(prev?prev.date:selDay||todayIso()),
+    time:document.getElementById('fTime').value||'',
+    typeId:document.getElementById('fType').value,
+    location:document.getElementById('fLoc').value.trim(),
+    price:Number(document.getElementById('fPrice').value)||0,
+    perPerson:document.getElementById('fPP').checked,
+    people:Math.max(1,Number(document.getElementById('fPeople').value)||c.people),
+    notes:document.getElementById('fNotes').value.trim()};
+  if(id){c.activities[c.activities.findIndex(x=>x.id===id)]=o}else{c.activities.push(o)}
+  save();closeModal();selDay=o.date;anchor=parse(o.date);render();
+}
+function delAct(id){
+  if(!confirm(t('confirmDelAct')))return;
+  const c=cal(); c.activities=c.activities.filter(a=>a.id!==id); save(); render();
+}
+function openCalForm(){
+  const a=new Date(), e=new Date(); e.setDate(e.getDate()+7);
+  showModal(`<h3>${t('newHolidayT')}</h3><div class="shsub">${t('changeLater')}</div>
+    <div class="field"><label>${t('holidayName')}</label><input id="nName" placeholder="${isRTL()?'למשל: סוכות 2026':'e.g. Sukkot 2026'}"></div>
+    <div class="field"><label>${t('look')}</label><select id="nPreset">${PRESETS.map((p,i)=>`<option value="${p[0]}">${p[4]} ${t('presets')[i]}</option>`).join('')}</select></div>
+    <div class="two">
+      <div class="field"><label>${t('startDate')} (dd/mm/yy)</label>${dateField('nStart',iso(a))}</div>
+      <div class="field"><label>${t('endDate')} (dd/mm/yy)</label>${dateField('nEnd',iso(e))}</div></div>
+    <div class="two">
+      <div class="field"><label>${t('peopleL')}</label><input type="number" min="1" id="nPeople" value="4"></div>
+      <div class="field"><label>${t('currency')}</label><select id="nCur">${currencyOptions(cal().currency)}</select></div></div>
+    <div class="field"><label class="check"><input type="checkbox" id="nActive" checked> ${t('makeMine')}</label></div>
+    <div class="acts"><button class="btn" onclick="createCal()">${t('create')}</button>
+      <button class="btn ghost" onclick="closeModal()">${t('cancel')}</button></div>`);
+}
+function createCal(){
+  const p=PRESETS.find(x=>x[0]===document.getElementById('nPreset').value)||PRESETS[0];
+  const n={id:uid(),
+    name:document.getElementById('nName').value.trim()||t('newHolidayT'),
+    currency:document.getElementById('nCur').value,
+    start:readDate('nStart'),
+    end:readDate('nEnd'),
+    people:Math.max(1,Number(document.getElementById('nPeople').value)||1),
+    design:{preset:p[0],b1:p[1],b2:p[2],acc:p[3],emoji:p[4]},
+    types:defaultTypes(),activities:[]};
+  S.calendars.push(n); selId=n.id;
+  if(document.getElementById('nActive').checked)S.activeId=n.id;
+  if(n.start)anchor=parse(n.start);
+  save();closeModal();tab='calendar';closeSidebar();render();
+}
+
+/* =================== PRINT =================== */
+function buildPrint(c){
+  const months=[];
+  if(c.start&&c.end){let d=parse(c.start);const e=parse(c.end);
+    while(d<=e){months.push([d.getFullYear(),d.getMonth()]);d=new Date(d.getFullYear(),d.getMonth()+1,1)}}
+  else months.push([anchor.getFullYear(),anchor.getMonth()]);
+  const total=c.activities.reduce((s,a)=>s+actCost(a,c),0);
+  let h=`<div class="pr-head"><h1>${c.design.emoji} ${esc(c.name)}</h1>
+    <div class="pm">${c.start?ddmmyy(c.start)+' – '+ddmmyy(c.end):''} · ${c.people} ${t('people')} · ${t('cTotal')} ${money(total,c)}</div></div>
+    <div class="pr-legend">${c.types.map(ty=>`<span style="background:${ty.color};color:${ink(ty.color)}">${esc(ty.name)}</span>`).join('')}</div>`;
+  months.forEach(([y,m])=>{
+    const gs=parse(weekStart(iso(new Date(y,m,1))));
+    h+=`<div class="pr-month"><h2>${t('mon')[m]} ${y}</h2><div class="pgrid">${t('dow').map(d=>`<div class="pdow">${d}</div>`).join('')}`;
+    for(let i=0;i<42;i++){
+      const d=new Date(gs); d.setDate(gs.getDate()+i);
+      if(i>=35&&d.getMonth()!==m)continue;
+      const k=iso(d), out=d.getMonth()!==m;
+      h+=`<div class="pd ${out?'pout':''}"><div class="pn">${d.getDate()}</div>
+        ${actsOn(c,k).map(a=>{const ty=typeOf(c,a.typeId);
+          return `<div class="pchip" style="background:${ty.color};color:${ink(ty.color)}">${a.time?esc(a.time)+' ':''}${esc(a.title)}</div>`}).join('')}</div>`;
+    }
+    h+='</div></div>';
+  });
+  const sorted=[...c.activities].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  h+=`<div class="pr-list"><h2 style="font-size:15px;margin-bottom:6px">${t('fullPlan')}</h2>
+    <table><thead><tr><th>${t('cDate')}</th><th>${t('cTime')}</th><th>${t('cActivity')}</th><th>${t('cType')}</th><th>${t('cLocation')}</th><th>${t('cNotes')}</th><th class="num">${t('cCost')}</th></tr></thead><tbody>
+    ${sorted.map(a=>`<tr><td>${ddmmyy(a.date)}</td><td>${esc(a.time||'')}</td><td><b>${esc(a.title)}</b></td>
+      <td>${esc(typeOf(c,a.typeId).name)}</td><td>${esc(a.location||'')}</td><td>${esc(a.notes||'')}</td>
+      <td class="num">${actCost(a,c)?money(actCost(a,c),c):''}</td></tr>`).join('')}
+    <tr><td colspan="6" style="text-align:end"><b>${t('TOTAL')}</b></td><td class="num"><b>${money(total,c)}</b></td></tr>
+    </tbody></table></div>`;
+  document.getElementById('printArea').innerHTML=h;
+}
+
+/* =================== BOOT =================== */
+load();
+view=localStorage.getItem('hp.view')||(window.matchMedia('(max-width:860px)').matches?'week':'month');
+selDay=todayIso(); anchor=new Date();
+render();
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+  if(!MR().classList.contains('on')&&tab==='calendar'&&document.activeElement.tagName!=='INPUT'
+     &&document.activeElement.tagName!=='TEXTAREA'){
+    if(e.key==='ArrowLeft')nav(isRTL()?1:-1);
+    if(e.key==='ArrowRight')nav(isRTL()?-1:1);
+  }
+});
+</script>
+</body>
+</html>
