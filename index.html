@@ -388,7 +388,8 @@ en:{
  typeUsed:'{n} activity(ies) use this type. Delete anyway? They move to the first type.',
  addHome:'Add to your home screen', addHomeSub:'Opens fullscreen with its own icon.',
  installApp:'Install Holiday Planner', installSub:'Gets its own icon, opens fullscreen, works offline.',
- install:'Install',
+ install:'Install', installCard:'📲 Install the app',
+ installedAlready:'Already installed on this device.',
  iosNote:'Apple does not allow apps to install themselves — these two taps are the only way on iPhone. Afterwards it behaves like any other app.',
  how:'How', gotIt:'Got it', about15:'About 15 seconds',
  iphone:'iPhone / iPad — Safari', android:'Android — Chrome',
@@ -460,7 +461,8 @@ he:{
  typeUsed:'{n} פעילויות משתמשות בסוג הזה. למחוק בכל זאת? הן יעברו לסוג הראשון.',
  addHome:'הוספה למסך הבית', addHomeSub:'נפתח במסך מלא עם אייקון משלו.',
  installApp:'התקנת מתכנן החופשה', installSub:'אייקון משלו, מסך מלא, עובד גם בלי אינטרנט.',
- install:'התקנה',
+ install:'התקנה', installCard:'📲 התקנת האפליקציה',
+ installedAlready:'כבר מותקנת במכשיר הזה.',
  iosNote:'אפל לא מאפשרת לאפליקציות להתקין את עצמן — שתי הלחיצות האלה הן הדרך היחידה באייפון. אחר כך זה מתנהג כמו כל אפליקציה.',
  how:'איך', gotIt:'הבנתי', about15:'בערך 15 שניות',
  iphone:'אייפון / אייפד — ספארי', android:'אנדרואיד — כרום',
@@ -894,6 +896,14 @@ function viewSettings(c){
         <button class="btn ghost" onclick="openCalForm()">${t('newHoliday')}</button>
         <button class="btn danger" onclick="delCal()">${t('deleteHoliday')}</button></div></div>
 
+    <div class="card"><h3>${t('installCard')}</h3>
+      ${isInstalledApp()
+        ? `<div class="sub" style="margin:0">✓ ${t('installedAlready')}</div>`
+        : `<div class="sub" style="margin:-6px 0 12px">${installPrompt?t('installSub'):t('addHomeSub')}</div>
+           <button class="btn" onclick="${installPrompt?'doInstall()':'howInstall()'}">
+             ${installPrompt?t('install'):t('addHome')}</button>`}
+    </div>
+
     <div class="card"><h3>${t('sharePrint')}</h3>
       <button class="btn" onclick="window.print()">${t('printSave')}</button>
       <div class="sub">${t('printHint')}</div></div>
@@ -1215,8 +1225,18 @@ function sbReady(){return !!(sb&&sbUser)}
 function sbInit(){
   try{
     if(!window.supabase||!window.supabase.createClient)return false;
-    sb=window.supabase.createClient(SB_URL,SB_KEY,
-      {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    sb=window.supabase.createClient(SB_URL,SB_KEY,{
+      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},
+      global:{fetch:function(input,init){
+        init=init||{};
+        const method=(init.method||'GET').toUpperCase();
+        if(method==='GET'){
+          init.cache='no-store';
+          init.headers=Object.assign({},init.headers,{'Cache-Control':'no-cache','Pragma':'no-cache'});
+        }
+        return fetch(input,init);
+      }}
+    });
     return true;
   }catch(e){sb=null;return false}
 }
