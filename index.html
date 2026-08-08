@@ -8,7 +8,12 @@
 <meta name="apple-mobile-web-app-title" content="Holiday">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#FFE79A">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
 <title>Holiday Planner</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap&subset=hebrew,latin" rel="stylesheet">
@@ -72,6 +77,12 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 .topbar h2{font-size:22px;font-weight:800;display:flex;align-items:center;gap:9px;min-width:0}
 .dchip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2.5px solid var(--edge);
   border-radius:22px;padding:5px 13px;font-size:12.5px;font-weight:800;margin-top:8px;cursor:pointer}
+.synchip{display:inline-flex;align-items:center;background:#fff;border:2.5px solid var(--edge);
+  border-radius:22px;padding:5px 12px;font-size:12px;font-weight:800;margin-top:8px;cursor:pointer;white-space:nowrap}
+.synchip.ok{background:#CFF3E1}
+.synchip.err{background:#FFC6CE}
+.synchip.syncing,.synchip.pending{background:#FFF0C2}
+.synchip.off{background:#fff;opacity:.75}
 .tabs{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
 .tab{padding:9px 16px;border:2.5px solid var(--edge);border-radius:22px;font-size:13.5px;font-weight:800;background:#fff}
 .tab.on{background:var(--acc);box-shadow:var(--pop)}
@@ -297,7 +308,10 @@ label.dpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;pad
         <button id="menuBtn" onclick="toggleSidebar()" aria-label="Menu">☰</button>
         <div style="min-width:0">
           <h2><span id="topEmo">🗓️</span><span id="calTitle">—</span></h2>
-          <div class="dchip" onclick="openDatesForm()"><span id="calDates"></span> ✎</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <div class="dchip" onclick="openDatesForm()"><span id="calDates"></span> ✎</div>
+            <span id="syncSlot"></span>
+          </div>
         </div>
       </div>
       <div class="tabs">
@@ -347,6 +361,21 @@ en:{
  sharePrint:'Share & print', printSave:'🖨️ Print / Save as PDF',
  printHint:'Choose Save as PDF in the print box, then send it on WhatsApp.',
  language:'🌐 Language', langHint:'Changes all buttons and labels. Your activities are not translated.',
+ syncTitle:'☁️ Sync across your devices',
+ syncHint:'Sign in with Google on your phone and your computer, and your holidays stay the same on both — automatically.',
+ signInGoogle:'Sign in with Google', signOut:'Sign out', syncNow:'🔄 Sync now',
+ syncReady:'Signed in. Your changes save to the cloud automatically.',
+ lastSynced:'Last synced at {t}',
+ syncOff:'Not signed in', syncing:'Syncing', syncPending:'Saving', syncOk:'Synced', syncErr:'Sync problem',
+ syncErrLong:'Could not reach the cloud. Your holidays are still safe on this device and will sync when the connection returns.',
+ syncOffline:'Sync is unavailable right now — you may be offline. The app still works and saves on this device.',
+ signInFailed:'Sign-in failed.',
+ backupTitle:'💾 Backup & move to another device',
+ backupHint:'Your holidays are saved in this browser only — they do not travel between your phone and computer on their own. Export a file here, open the app on the other device, and import it there.',
+ exportBtn:'⬇️ Export backup file', importBtn:'⬆️ Import backup file',
+ importOk:'Imported {n} holiday(s).',
+ importBad:'That file could not be read. Make sure it is a backup exported from this app.',
+ exportBad:'Could not create the file. Try a different browser.',
  newActivity:'New activity', editActivity:'Edit activity', whatDoing:'What are you doing?',
  phTitle:'e.g. Water park', phWhere:'Where is it?', peopleIf:'People (if per person)',
  pricePP:'Price is <b>per person</b>', phNotes:'Booking ref, what to bring…',
@@ -358,6 +387,9 @@ en:{
  confirmDelCal:'Delete "{n}" and everything in it?', needOne:'You need at least one holiday — rename it instead.',
  typeUsed:'{n} activity(ies) use this type. Delete anyway? They move to the first type.',
  addHome:'Add to your home screen', addHomeSub:'Opens fullscreen with its own icon.',
+ installApp:'Install Holiday Planner', installSub:'Gets its own icon, opens fullscreen, works offline.',
+ install:'Install',
+ iosNote:'Apple does not allow apps to install themselves — these two taps are the only way on iPhone. Afterwards it behaves like any other app.',
  how:'How', gotIt:'Got it', about15:'About 15 seconds',
  iphone:'iPhone / iPad — Safari', android:'Android — Chrome',
  iSteps:'1. Tap <b>Share</b> (square with an arrow)<br>2. Scroll down → <b>Add to Home Screen</b><br>3. Tap <b>Add</b>',
@@ -401,6 +433,21 @@ he:{
  sharePrint:'שיתוף והדפסה', printSave:'🖨️ הדפסה / שמירה כ-PDF',
  printHint:'בחרי "שמירה כ-PDF" בחלון ההדפסה, ואז שלחי בוואטסאפ.',
  language:'🌐 שפה', langHint:'משנה את כל הכפתורים והתוויות. הפעילויות שכתבת לא מתורגמות.',
+ syncTitle:'☁️ סנכרון בין המכשירים',
+ syncHint:'התחברי עם גוגל בטלפון ובמחשב, והחופשות יישארו זהות בשניהם — אוטומטית.',
+ signInGoogle:'התחברות עם גוגל', signOut:'התנתקות', syncNow:'🔄 סנכרון עכשיו',
+ syncReady:'מחוברת. השינויים נשמרים בענן אוטומטית.',
+ lastSynced:'סונכרן לאחרונה ב-{t}',
+ syncOff:'לא מחוברת', syncing:'מסנכרן', syncPending:'שומר', syncOk:'מסונכרן', syncErr:'תקלת סנכרון',
+ syncErrLong:'לא הצלחתי להגיע לענן. החופשות שמורות במכשיר הזה ויסונכרנו כשהחיבור יחזור.',
+ syncOffline:'הסנכרון לא זמין כרגע — ייתכן שאין חיבור. האפליקציה עדיין עובדת ושומרת במכשיר.',
+ signInFailed:'ההתחברות נכשלה.',
+ backupTitle:'💾 גיבוי והעברה למכשיר אחר',
+ backupHint:'החופשות נשמרות רק בדפדפן הזה — הן לא עוברות לבד בין הטלפון למחשב. ייצאי כאן קובץ, פתחי את האפליקציה במכשיר השני, וייבאי אותו שם.',
+ exportBtn:'⬇️ ייצוא קובץ גיבוי', importBtn:'⬆️ ייבוא קובץ גיבוי',
+ importOk:'יובאו {n} חופשות.',
+ importBad:'לא הצלחתי לקרוא את הקובץ. ודאי שזה קובץ גיבוי שיוצא מהאפליקציה הזו.',
+ exportBad:'לא הצלחתי ליצור את הקובץ. נסי דפדפן אחר.',
  newActivity:'פעילות חדשה', editActivity:'עריכת פעילות', whatDoing:'מה עושים?',
  phTitle:'למשל: פארק מים', phWhere:'איפה זה?', peopleIf:'אנשים (אם המחיר לאדם)',
  pricePP:'המחיר הוא <b>לאדם</b>', phNotes:'מספר הזמנה, מה להביא…',
@@ -412,6 +459,9 @@ he:{
  confirmDelCal:'למחוק את "{n}" ואת כל מה שבפנים?', needOne:'צריך לפחות חופשה אחת — עדיף לשנות לה את השם.',
  typeUsed:'{n} פעילויות משתמשות בסוג הזה. למחוק בכל זאת? הן יעברו לסוג הראשון.',
  addHome:'הוספה למסך הבית', addHomeSub:'נפתח במסך מלא עם אייקון משלו.',
+ installApp:'התקנת מתכנן החופשה', installSub:'אייקון משלו, מסך מלא, עובד גם בלי אינטרנט.',
+ install:'התקנה',
+ iosNote:'אפל לא מאפשרת לאפליקציות להתקין את עצמן — שתי הלחיצות האלה הן הדרך היחידה באייפון. אחר כך זה מתנהג כמו כל אפליקציה.',
  how:'איך', gotIt:'הבנתי', about15:'בערך 15 שניות',
  iphone:'אייפון / אייפד — ספארי', android:'אנדרואיד — כרום',
  iSteps:'1. לחצי על <b>שיתוף</b> (ריבוע עם חץ)<br>2. גללי למטה → <b>הוספה למסך הבית</b><br>3. לחצי <b>הוסף</b>',
@@ -502,7 +552,17 @@ function defaultTypes(){return t('types').map((n,i)=>({id:uid(),name:n,color:TYP
 function currencyOptions(sel){return CUR_CODES.map((c,i)=>`<option value="${c}" ${sel===c?'selected':''}>${t('currencies')[i]}</option>`).join('')}
 
 /* =================== STORAGE =================== */
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function stamp(){return Date.now()}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* every change stamps a revision so two devices can be merged sensibly */
+function save(){
+  if(!S.deleted)S.deleted={};
+  S.rev=stamp();
+  const c=cal();
+  if(c){c.rev=S.rev; if(c.activities.length)delete c.seeded}
+  saveLocal();
+  schedulePush();
+}
 function migrate(c){
   if(!c.design){const p=PRESETS.find(p=>p[0]===c.theme)||PRESETS[0];
     c.design={preset:p[0],b1:p[1],b2:p[2],acc:p[3],emoji:p[4]}}
@@ -522,7 +582,9 @@ function load(){
 function seed(){
   const a=new Date(), e=new Date(); e.setDate(e.getDate()+13);
   const p=PRESETS[0];
-  return {id:uid(),name:'Summer Holiday',currency:'£',people:4,start:iso(a),end:iso(e),
+  /* seeded = the starter holiday a fresh device makes on its own.
+     If you sign in and the cloud already has holidays, this empty one steps aside. */
+  return {id:uid(),name:'Summer Holiday',currency:'£',people:4,start:iso(a),end:iso(e),seeded:true,
     design:{preset:p[0],b1:p[1],b2:p[2],acc:p[3],emoji:p[4]},types:defaultTypes(),activities:[]};
 }
 const cal=()=>S.calendars.find(c=>c.id===selId);
@@ -561,6 +623,7 @@ function render(){
   document.getElementById('calDates').textContent=
     (c.start&&c.end?ddmmyy(c.start)+' – '+ddmmyy(c.end):t('setDates'))+' · '+c.people+' '+t('people')+' · '+c.currency;
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  document.getElementById('syncSlot').innerHTML=syncChip();
   renderSidebar();
   document.getElementById('content').innerHTML=
     installBar()+(tab==='calendar'?todayCard(c)+viewCalendar(c):tab==='budget'?viewBudget(c):viewSettings(c));
@@ -591,19 +654,46 @@ function isInstalledApp(){
 }
 function isPhone(){return window.matchMedia('(max-width:860px)').matches
   ||(('ontouchstart' in window)&&window.matchMedia('(pointer:coarse)').matches)}
+/* Android/Chrome fires this when the app is genuinely installable.
+   We keep it so the Install button can do the real thing rather than explain. */
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault(); installPrompt=e;
+  if(document.getElementById('content'))render();
+});
+window.addEventListener('appinstalled',function(){
+  installPrompt=null; localStorage.setItem('hp.installDismissed','1'); render();
+});
+function isIOS(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent)
+    ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+}
+async function doInstall(){
+  if(!installPrompt){howInstall();return}
+  installPrompt.prompt();
+  try{await installPrompt.userChoice}catch(e){}
+  installPrompt=null; render();
+}
 function installBar(){
   if(localStorage.getItem('hp.installDismissed')==='1')return'';
-  if(isInstalledApp()||!isPhone())return'';
-  return `<div id="installBar" class="on"><div style="font-size:24px">📲</div>
-    <div class="ib"><b>${t('addHome')}</b><span>${t('addHomeSub')}</span></div>
-    <button class="btn sm" onclick="howInstall()">${t('how')}</button>
+  if(isInstalledApp())return'';
+  if(!isPhone()&&!installPrompt)return'';
+  const real=!!installPrompt;
+  return `<div id="installBar" class="on"><div style="font-size:26px">📲</div>
+    <div class="ib"><b>${real?t('installApp'):t('addHome')}</b><span>${real?t('installSub'):t('addHomeSub')}</span></div>
+    <button class="btn sm" onclick="${real?'doInstall()':'howInstall()'}">${real?t('install'):t('how')}</button>
     <button class="btn sm ghost" onclick="dismissInstall()">✕</button></div>`;
 }
 function dismissInstall(){localStorage.setItem('hp.installDismissed','1');render()}
 function howInstall(){
+  /* Apple gives no install API, so iPhone genuinely needs the two taps. */
+  const ios=isIOS();
   showModal(`<h3>${t('addHome')}</h3><div class="shsub">${t('about15')}</div>
-    <div class="card"><h3>${t('iphone')}</h3><div style="font-size:14px;line-height:1.95;font-weight:600">${t('iSteps')}</div></div>
-    <div class="card" style="margin-bottom:0"><h3>${t('android')}</h3><div style="font-size:14px;line-height:1.95;font-weight:600">${t('aSteps')}</div></div>
+    ${ios?`<div class="card" style="background:var(--acc)"><h3>${t('iphone')}</h3>
+        <div style="font-size:14.5px;line-height:2;font-weight:700">${t('iSteps')}</div>
+        <div class="sub" style="color:var(--ink)">${t('iosNote')}</div></div>`
+      :`<div class="card"><h3>${t('android')}</h3><div style="font-size:14.5px;line-height:2;font-weight:700">${t('aSteps')}</div></div>
+        <div class="card" style="margin-bottom:0"><h3>${t('iphone')}</h3><div style="font-size:14.5px;line-height:2;font-weight:700">${t('iSteps')}</div></div>`}
     <div class="acts"><button class="btn" onclick="closeModal()">${t('gotIt')}</button></div>`);
 }
 
@@ -747,7 +837,20 @@ function viewBudget(c){
 /* ---- settings ---- */
 function viewSettings(c){
   const d=c.design;
-  return `<div class="card"><h3>${t('language')}</h3>
+  return `<div class="card" style="background:var(--acc)"><h3>${t('syncTitle')}</h3>
+      ${sbUser?`
+        <div style="font-size:14.5px;font-weight:800;margin-bottom:4px">✓ ${esc(sbUser.email||'')}</div>
+        <div class="sub" style="color:var(--ink);margin:0 0 12px">
+          ${syncState==='err'?t('syncErrLong')+(syncErr?'<br><span style="opacity:.65">'+esc(syncErr)+'</span>':'')
+            :(lastSync?t('lastSynced',{t:lastSync.toLocaleTimeString()}):t('syncReady'))}</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn ghost" onclick="fullSync()">${t('syncNow')}</button>
+          <button class="btn ghost" onclick="signOut()">${t('signOut')}</button></div>`
+      :`<div class="sub" style="color:var(--ink);margin:-6px 0 12px">${t('syncHint')}</div>
+        <button class="btn ghost" onclick="signIn()">${t('signInGoogle')}</button>`}
+    </div>
+
+    <div class="card"><h3>${t('language')}</h3>
       <div class="langseg">
         <button class="${S.lang==='en'?'on':''}" onclick="setLang('en')">English</button>
         <button class="${S.lang==='he'?'on':''}" onclick="setLang('he')">עברית</button></div>
@@ -793,10 +896,57 @@ function viewSettings(c){
 
     <div class="card"><h3>${t('sharePrint')}</h3>
       <button class="btn" onclick="window.print()">${t('printSave')}</button>
-      <div class="sub">${t('printHint')}</div></div>`;
+      <div class="sub">${t('printHint')}</div></div>
+
+    <div class="card"><h3>${t('backupTitle')}</h3>
+      <div class="sub" style="margin:-6px 0 12px">${t('backupHint')}</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn" onclick="exportData()">${t('exportBtn')}</button>
+        <label class="btn ghost" style="cursor:pointer;text-transform:none;letter-spacing:0;margin:0">
+          ${t('importBtn')}
+          <input type="file" accept="application/json,.json" onchange="importData(this)"
+            style="display:none">
+        </label>
+      </div></div>`;
 }
 
 /* =================== ACTIONS =================== */
+/* ---- backup / move between devices ---- */
+function exportData(){
+  try{
+    const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download='holiday-planner-'+todayIso()+'.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},1500);
+  }catch(e){alert(t('exportBad'))}
+}
+function importData(input){
+  const f=input&&input.files&&input.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=function(){
+    let data;
+    try{data=JSON.parse(rd.result)}catch(e){alert(t('importBad'));input.value='';return}
+    if(!data||!Array.isArray(data.calendars)||!data.calendars.length){alert(t('importBad'));input.value='';return}
+    let n=0;
+    data.calendars.forEach(function(nc){
+      if(!nc||!nc.id)return;
+      migrate(nc);
+      const i=S.calendars.findIndex(function(c){return c.id===nc.id});
+      if(i>=0)S.calendars[i]=nc; else S.calendars.push(nc);
+      n++;
+    });
+    if(data.lang)S.lang=data.lang;
+    if(data.activeId&&S.calendars.some(function(c){return c.id===data.activeId}))S.activeId=data.activeId;
+    selId=S.calendars.some(function(c){return c.id===S.activeId})?S.activeId:S.calendars[0].id;
+    save(); render(); input.value='';
+    alert(t('importOk',{n:n}));
+  };
+  rd.onerror=function(){alert(t('importBad'));input.value=''};
+  rd.readAsText(f);
+}
+
 function setLang(l){S.lang=l;save();render()}
 function pick(id){selId=id;const c=cal();if(c&&c.start)anchor=parse(c.start);tab='calendar';closeSidebar();render()}
 function markActive(id){S.activeId=id;selId=id;save();render()}
@@ -816,6 +966,7 @@ function setDesign(k,v){const c=cal();c.design[k]=v;c.design.preset='custom';sav
 function saveSettings(){
   const c=cal();
   c.name=document.getElementById('sName').value.trim()||t('untitled');
+  delete c.seeded;                      /* you've made it yours */
   c.currency=document.getElementById('sCur').value;
   c.start=readDate('sStart')||c.start;
   c.end=readDate('sEnd')||c.end;
@@ -842,6 +993,8 @@ function dupCal(){
 function delCal(){
   if(S.calendars.length===1){alert(t('needOne'));return}
   if(!confirm(t('confirmDelCal',{n:cal().name})))return;
+  if(!S.deleted)S.deleted={};
+  S.deleted[selId]=stamp();            /* tombstone, so sync doesn't resurrect it */
   S.calendars=S.calendars.filter(c=>c.id!==selId);
   if(S.activeId===selId)S.activeId=S.calendars[0].id;
   selId=S.calendars[0].id; tab='calendar'; save(); render();
@@ -1050,11 +1203,153 @@ function buildPrint(c){
   document.getElementById('printArea').innerHTML=h;
 }
 
+/* =================== CLOUD SYNC — GOOGLE SIGN-IN ===================
+   The key below is a *publishable* key. It is meant to be public.
+   Row-level security in the database means an account can only ever
+   read and write its own row.                                        */
+const SB_URL='https://uorkmtxrahrjsifajvkn.supabase.co';
+const SB_KEY='sb_publishable_KPau803tOM1736kefKjO5A_RkNKHxGt';
+let sb=null, sbUser=null, syncState='off', pushTimer=null, lastSync=null, syncErr='';
+
+function sbReady(){return !!(sb&&sbUser)}
+function sbInit(){
+  try{
+    if(!window.supabase||!window.supabase.createClient)return false;
+    sb=window.supabase.createClient(SB_URL,SB_KEY,
+      {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    return true;
+  }catch(e){sb=null;return false}
+}
+async function sbBoot(){
+  if(!sbInit())return;                       /* offline or CDN blocked: app still works locally */
+  try{
+    const r=await sb.auth.getSession();
+    sbUser=(r.data&&r.data.session)?r.data.session.user:null;
+  }catch(e){sbUser=null}
+  sb.auth.onAuthStateChange(function(evt,session){
+    const was=sbUser?sbUser.id:null;
+    sbUser=session?session.user:null;
+    if(sbUser&&sbUser.id!==was)fullSync();
+    if(!sbUser){syncState='off';render()}
+  });
+  if(sbUser)await fullSync(); else render();
+}
+async function signIn(){
+  if(!sb&&!sbInit()){alert(t('syncOffline'));return}
+  try{
+    const r=await sb.auth.signInWithOAuth({provider:'google',
+      options:{redirectTo:location.origin+location.pathname}});
+    if(r.error)throw r.error;
+  }catch(e){alert(t('signInFailed')+'\n\n'+(e.message||e))}
+}
+async function signOut(){
+  if(!sb)return;
+  try{await sb.auth.signOut()}catch(e){}
+  sbUser=null; syncState='off'; render();
+}
+
+/* ---- merging two devices ----
+   calendars are matched by id and the newer revision wins;
+   deleted holidays stay deleted via tombstones                */
+function ensureRevs(st){
+  if(!st.rev)st.rev=stamp();
+  if(!st.deleted)st.deleted={};
+  (st.calendars||[]).forEach(function(c){if(!c.rev)c.rev=st.rev});
+  return st;
+}
+function mergeState(local,cloud){
+  ensureRevs(local); ensureRevs(cloud);
+  const deleted={};
+  [cloud.deleted,local.deleted].forEach(function(src){
+    Object.keys(src||{}).forEach(function(k){
+      if(!deleted[k]||src[k]>deleted[k])deleted[k]=src[k];
+    });
+  });
+  const map={};
+  (cloud.calendars||[]).forEach(function(c){map[c.id]=c});
+  (local.calendars||[]).forEach(function(c){
+    const ex=map[c.id];
+    if(!ex||(c.rev||0)>=(ex.rev||0))map[c.id]=c;
+  });
+  let cals=Object.keys(map).map(function(k){return map[k]})
+    .filter(function(c){return !(deleted[c.id]&&deleted[c.id]>(c.rev||0))});
+  /* drop an untouched starter holiday once real ones have arrived */
+  const real=cals.filter(function(c){return !(c.seeded&&!c.activities.length)});
+  if(real.length)cals=real;
+  const newer=(local.rev||0)>=(cloud.rev||0)?local:cloud;
+  const out={calendars:cals,activeId:newer.activeId,
+             lang:newer.lang||local.lang||'en',
+             rev:Math.max(local.rev||0,cloud.rev||0),deleted:deleted};
+  if(!out.calendars.length)out.calendars=[seed()];
+  if(!out.calendars.some(function(c){return c.id===out.activeId}))out.activeId=out.calendars[0].id;
+  out.calendars.forEach(migrate);
+  return out;
+}
+
+async function fullSync(){
+  if(!sbReady()){render();return}
+  syncState='syncing'; paintChip();
+  try{
+    const r=await sb.from('holiday_data').select('data').eq('user_id',sbUser.id).maybeSingle();
+    if(r.error)throw r.error;
+    const cloud=r.data&&r.data.data;
+    if(cloud&&Array.isArray(cloud.calendars)&&cloud.calendars.length)S=mergeState(S,cloud);
+    else ensureRevs(S);
+    selId=S.calendars.some(function(c){return c.id===S.activeId})?S.activeId:S.calendars[0].id;
+    saveLocal();
+    const up=await sb.from('holiday_data').upsert({user_id:sbUser.id,data:S},{onConflict:'user_id'});
+    if(up.error)throw up.error;
+    lastSync=new Date(); syncState='ok'; syncErr='';
+  }catch(e){syncState='err'; syncErr=(e&&e.message)||String(e)}
+  render();
+}
+function schedulePush(){
+  if(!sbReady())return;
+  clearTimeout(pushTimer);
+  syncState='pending'; paintChip();
+  pushTimer=setTimeout(pushNow,1200);
+}
+async function pushNow(){
+  if(!sbReady())return;
+  syncState='syncing'; paintChip();
+  try{
+    const r=await sb.from('holiday_data').upsert({user_id:sbUser.id,data:S},{onConflict:'user_id'});
+    if(r.error)throw r.error;
+    lastSync=new Date(); syncState='ok'; syncErr='';
+  }catch(e){syncState='err'; syncErr=(e&&e.message)||String(e)}
+  paintChip();
+}
+/* pull again when you come back to the app, so the other device's edits arrive */
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'&&sbReady())fullSync();
+});
+window.addEventListener('online',function(){if(sbReady())fullSync()});
+
+function syncChip(){
+  if(!sbUser)return `<span class="synchip off" id="syncChip" onclick="setTab('settings')">☁︎ ${t('syncOff')}</span>`;
+  const m={syncing:'⟳ '+t('syncing'),pending:'• '+t('syncPending'),ok:'✓ '+t('syncOk'),err:'! '+t('syncErr'),off:'☁︎'};
+  return `<span class="synchip ${syncState}" id="syncChip" onclick="fullSync()">${m[syncState]||'☁︎'}</span>`;
+}
+function paintChip(){
+  const el=document.getElementById('syncChip');
+  if(el){const d=document.createElement('div');d.innerHTML=syncChip();el.replaceWith(d.firstChild)}
+}
+
+/* =================== SERVICE WORKER =================== */
+/* Registers only over http(s) — opening the file directly from disk skips it. */
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+
 /* =================== BOOT =================== */
 load();
 view=localStorage.getItem('hp.view')||(window.matchMedia('(max-width:860px)').matches?'week':'month');
 selDay=todayIso(); anchor=new Date();
+ensureRevs(S);
 render();
+sbBoot();
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape')closeModal();
   if(!MR().classList.contains('on')&&tab==='calendar'&&document.activeElement.tagName!=='INPUT'
