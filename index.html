@@ -1293,8 +1293,12 @@ function mergeState(local,cloud){
   });
   let cals=Object.keys(map).map(function(k){return map[k]})
     .filter(function(c){return !(deleted[c.id]&&deleted[c.id]>(c.rev||0))});
-  /* drop an untouched starter holiday once real ones have arrived */
-  const real=cals.filter(function(c){return !(c.seeded&&!c.activities.length)});
+  /* Drop an untouched starter holiday once real ones exist. Copies made
+     before the 'seeded' flag existed are spotted by their default name. */
+  const isStarter=function(c){
+    return (!c.activities||!c.activities.length)&&(c.seeded===true||c.name==='Summer Holiday');
+  };
+  const real=cals.filter(function(c){return !isStarter(c)});
   if(real.length)cals=real;
   const newer=(local.rev||0)>=(cloud.rev||0)?local:cloud;
   const out={calendars:cals,activeId:newer.activeId,
